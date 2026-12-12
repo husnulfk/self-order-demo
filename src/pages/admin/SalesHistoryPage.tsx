@@ -19,13 +19,13 @@ import {
 import type { Order, OrderStatus, ReceiptPaperWidth } from '../../lib/types'
 
 const STATUS_BADGE_MAP: Record<OrderStatus, string> = {
-  pending_payment: 'bg-[#F5F5F7] text-[#6E6E73]',
-  paid: 'bg-[#F4ECE6] text-[#6B3E26]',
-  preparing: 'bg-[#FEF4E6] text-[#8A4B08]',
-  ready: 'bg-[#EAF7EE] text-[#1B6E3A]',
-  completed: 'bg-[#EAF7EE] text-[#1B6E3A]',
-  expired: 'bg-[#FEF0EE] text-[#B42318]',
-  cancelled: 'bg-[#FEF0EE] text-[#B42318]',
+  pending_payment: 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]',
+  paid: 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-ink)]',
+  preparing: 'bg-[var(--status-warning-bg)] text-[var(--status-warning-ink)]',
+  ready: 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]',
+  completed: 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]',
+  expired: 'bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]',
+  cancelled: 'bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]',
 }
 
 const PRINTABLE_STATUSES = new Set<OrderStatus>(['paid', 'preparing', 'ready', 'completed'])
@@ -159,10 +159,10 @@ export function SalesHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
             Riwayat penjualan
           </h1>
-          <p className="mt-0.5 text-sm text-[#6E6E73]">
+          <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
             Daftar transaksi dan detail pesanan.
           </p>
         </div>
@@ -172,16 +172,16 @@ export function SalesHistoryPage() {
             void refetch()
           }}
           disabled={isFetching}
-          className="inline-flex min-h-[44px] items-center rounded-full bg-white px-4 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-black/[0.03] disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle)] disabled:opacity-60"
         >
           {isFetching ? 'Memuat...' : 'Muat ulang'}
         </button>
       </div>
 
       {/* Filters */}
-      <section className="space-y-4 rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[#6E6E73]">Rentang cepat:</span>
+          <span className="text-xs font-semibold text-[var(--ink-secondary)]">Rentang cepat:</span>
           {[
             { label: 'Hari ini', from: todayDate, to: todayDate },
             { label: '7 hari', from: sevenDaysAgo, to: todayDate },
@@ -194,10 +194,10 @@ export function SalesHistoryPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => applyDatePreset(preset.from, preset.to)}
-                className={`inline-flex min-h-[34px] items-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'bg-[#F5F5F7] text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06]'
+                    ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
+                    : 'bg-[var(--bg-subtle)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]'
                 }`}
               >
                 {preset.label}
@@ -217,7 +217,7 @@ export function SalesHistoryPage() {
           <div>
             <label
               htmlFor="history-from"
-              className="mb-1.5 block text-xs font-medium text-[#6E6E73]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]"
             >
               Dari tanggal
             </label>
@@ -229,14 +229,14 @@ export function SalesHistoryPage() {
                 setFromDate(e.target.value)
                 setPage(1)
               }}
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
           </div>
 
           <div>
             <label
               htmlFor="history-to"
-              className="mb-1.5 block text-xs font-medium text-[#6E6E73]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]"
             >
               Sampai tanggal
             </label>
@@ -248,14 +248,14 @@ export function SalesHistoryPage() {
                 setToDate(e.target.value)
                 setPage(1)
               }}
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
           </div>
 
           <div>
             <label
               htmlFor="history-status"
-              className="mb-1.5 block text-xs font-medium text-[#6E6E73]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]"
             >
               Status
             </label>
@@ -266,7 +266,7 @@ export function SalesHistoryPage() {
                 setStatus(e.target.value)
                 setPage(1)
               }}
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             >
               <option value="sales">Penjualan Berhasil</option>
               <option value="all">Semua Status</option>
@@ -283,7 +283,7 @@ export function SalesHistoryPage() {
           <div className="sm:col-span-2 lg:col-span-2">
             <label
               htmlFor="history-search"
-              className="mb-1.5 block text-xs font-medium text-[#6E6E73]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]"
             >
               Cari kode pesanan atau meja
             </label>
@@ -294,18 +294,18 @@ export function SalesHistoryPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Contoh: ORD- atau 1"
-                className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
               />
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[#1D1D1F] px-4 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98]"
+                className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98]"
               >
                 Cari
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[#F5F5F7] px-4 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06]"
+                className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]"
               >
                 Reset
               </button>
@@ -316,29 +316,29 @@ export function SalesHistoryPage() {
 
       {/* Summary KPIs */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          <p className="text-xs font-medium text-[#6E6E73]">Total transaksi</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#1D1D1F]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <p className="text-xs font-semibold text-[var(--ink-secondary)]">Total transaksi</p>
+          <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
             {summary?.total_orders ?? 0}
           </p>
         </div>
-        <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          <p className="text-xs font-medium text-[#6E6E73]">Total pendapatan</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#1B6E3A]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <p className="text-xs font-semibold text-[var(--ink-secondary)]">Total pendapatan</p>
+          <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--status-success-ink)]">
             {formatRupiah(summary?.total_revenue ?? 0)}
           </p>
         </div>
-        <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          <p className="text-xs font-medium text-[#6E6E73]">Total item terjual</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#6B3E26]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <p className="text-xs font-semibold text-[var(--ink-secondary)]">Total item terjual</p>
+          <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--brand-accent-ink)]">
             {summary?.total_items_sold ?? 0}
           </p>
         </div>
       </section>
 
       {/* Table */}
-      <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <h2 className="mb-4 text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
           Daftar transaksi
         </h2>
 
@@ -347,15 +347,15 @@ export function SalesHistoryPage() {
             role={printFeedback.kind === 'error' ? 'alert' : 'status'}
             className={`mb-4 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium ${
               printFeedback.kind === 'error'
-                ? 'border border-[#B42318]/20 bg-[#FEF0EE] text-[#B42318]'
-                : 'border border-[#1B6E3A]/20 bg-[#EAF7EE] text-[#1B6E3A]'
+                ? 'border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]'
+                : 'border border-[var(--status-success-ink)]/25 bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
             }`}
           >
             <span>{printFeedback.message}</span>
             <button
               type="button"
               onClick={() => setPrintFeedback(null)}
-              className="shrink-0 font-semibold underline"
+              className="min-h-[44px] shrink-0 px-2 font-semibold underline"
             >
               Tutup
             </button>
@@ -363,7 +363,7 @@ export function SalesHistoryPage() {
         )}
 
         {isLoading ? (
-          <p role="status" className="text-sm text-[#6E6E73]">
+          <p role="status" className="text-sm text-[var(--ink-secondary)]">
             Memuat riwayat penjualan...
           </p>
         ) : isError ? (
@@ -384,7 +384,7 @@ export function SalesHistoryPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                  <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                     <th scope="col" className="py-3 pr-4">
                       Waktu
                     </th>
@@ -408,26 +408,26 @@ export function SalesHistoryPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/[0.06]">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {items.map((order) => (
                     <tr key={order.id} className="align-top">
-                      <td className="py-3.5 pr-4 whitespace-nowrap text-xs text-[#6E6E73]">
+                      <td className="py-3.5 pr-4 whitespace-nowrap text-xs text-[var(--ink-secondary)]">
                         {formatDateTime(order.paid_at ?? order.created_at)}
                       </td>
-                      <td className="py-3.5 pr-4 font-semibold text-[#1D1D1F]">
+                      <td className="py-3.5 pr-4 font-semibold text-[var(--ink-primary)]">
                         {order.code}
                       </td>
-                      <td className="py-3.5 pr-4 whitespace-nowrap text-[#1D1D1F]">
+                      <td className="py-3.5 pr-4 whitespace-nowrap text-[var(--ink-primary)]">
                         Meja {order.table_number || order.table_id}
                       </td>
                       <td className="py-3.5 pr-4">
-                        <ul className="space-y-1 text-xs text-[#1D1D1F]">
+                        <ul className="space-y-1 text-xs text-[var(--ink-primary)]">
                           {order.items.map((it) => (
                             <li key={it.id}>
                               <span className="font-semibold tabular-nums">{it.qty}×</span>{' '}
                               {it.name}
                               {it.note ? (
-                                <span className="text-[#6B3E26]"> ({it.note})</span>
+                                <span className="text-[var(--brand-accent-ink)]"> ({it.note})</span>
                               ) : null}
                             </li>
                           ))}
@@ -436,13 +436,13 @@ export function SalesHistoryPage() {
                       <td className="py-3.5 pr-4">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            STATUS_BADGE_MAP[order.status] ?? 'bg-[#F5F5F7] text-[#1D1D1F]'
+                            STATUS_BADGE_MAP[order.status] ?? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
                           }`}
                         >
                           {ORDER_STATUS_LABELS[order.status] ?? order.status}
                         </span>
                       </td>
-                      <td className="py-3.5 pr-4 text-right font-semibold tabular-nums text-[#1D1D1F]">
+                      <td className="py-3.5 pr-4 text-right font-semibold tabular-nums text-[var(--ink-primary)]">
                         {formatRupiah(order.total)}
                       </td>
                       <td className="py-3.5 text-right whitespace-nowrap">
@@ -455,25 +455,28 @@ export function SalesHistoryPage() {
                                 reprintMutation.variables?.id === order.id
                               }
                               onClick={() => reprintMutation.mutate(order)}
-                              className="inline-flex min-h-[34px] items-center rounded-full bg-[#F5F5F7] px-3 text-xs font-semibold text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06] disabled:opacity-50"
+                              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
                             >
                               {reprintMutation.isPending &&
                               reprintMutation.variables?.id === order.id
                                 ? 'Mencetak...'
                                 : order.printed_at
-                                  ? 'Cetak Ulang'
+                                  ? 'Cetak ulang'
                                   : 'Cetak'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setPreviewOrder(order)}
-                              className="inline-flex min-h-[34px] items-center rounded-full bg-white px-2.5 text-xs font-medium text-[#6E6E73] ring-1 ring-inset ring-black/[0.08] hover:text-[#1D1D1F]"
+                              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
                             >
                               Lihat
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#6E6E73]">—</span>
+                          <span className="text-xs text-[var(--ink-secondary)]">
+                            <span aria-hidden="true">-</span>
+                            <span className="sr-only">Struk tidak tersedia</span>
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -483,10 +486,10 @@ export function SalesHistoryPage() {
             </div>
 
             {pagination && pagination.total_pages > 1 && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-4">
-                <p className="text-xs text-[#6E6E73]">
-                  Halaman <span className="font-semibold text-[#1D1D1F]">{pagination.page}</span>{' '}
-                  dari <span className="font-semibold text-[#1D1D1F]">{pagination.total_pages}</span>{' '}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  Halaman <span className="font-semibold text-[var(--ink-primary)]">{pagination.page}</span>{' '}
+                  dari <span className="font-semibold text-[var(--ink-primary)]">{pagination.total_pages}</span>{' '}
                   ({pagination.total_items} transaksi)
                 </p>
                 <div className="flex gap-2">
@@ -494,7 +497,7 @@ export function SalesHistoryPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#F5F5F7] px-4 text-xs font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06] disabled:opacity-45"
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-45"
                   >
                     Sebelumnya
                   </button>
@@ -502,7 +505,7 @@ export function SalesHistoryPage() {
                     type="button"
                     disabled={page >= pagination.total_pages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#F5F5F7] px-4 text-xs font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06] disabled:opacity-45"
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-45"
                   >
                     Berikutnya
                   </button>

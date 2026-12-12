@@ -14,51 +14,30 @@ export function ErrorState({
   actionLabel,
   onAction,
 }: ErrorStateProps) {
-  const isQonita = isQonitaTenant()
-  const resolvedTitle = title ?? (isQonita ? 'Ada Kendala' : 'Terjadi kesalahan')
+  const resolvedTitle = title ?? 'Terjadi kendala'
 
   return (
     <div
       role="alert"
-      className={
-        isQonita
-          ? 'mx-auto flex w-full max-w-md flex-col items-center justify-center rounded-2xl border border-[#8B1A14]/12 bg-white px-6 py-7 text-center shadow-[0_2px_10px_rgba(36,18,14,0.05)]'
-          : 'mx-auto flex w-full max-w-md flex-col items-center justify-center rounded-2xl border border-black/[0.06] bg-white px-6 py-7 text-center shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
-      }
+      className="mx-auto flex w-full max-w-md flex-col items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-7 text-center"
     >
       <div
         aria-hidden="true"
-        className={
-          isQonita
-            ? 'mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#FDE8E6] text-base font-bold text-[#8B1A14]'
-            : 'mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#FEF0EE] text-base font-semibold text-[#B42318]'
-        }
+        className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--status-danger-bg)] text-base font-bold text-[var(--status-danger-ink)]"
       >
         !
       </div>
-      <h2
-        className={`text-[17px] tracking-[-0.015em] ${
-          isQonita ? 'font-bold text-[#24120E]' : 'font-semibold text-[#1D1D1F]'
-        }`}
-      >
+      <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
         {resolvedTitle}
       </h2>
-      <p
-        className={`mt-1.5 max-w-xs text-sm leading-relaxed ${
-          isQonita ? 'text-[#6E5349]' : 'text-[#6E6E73]'
-        }`}
-      >
+      <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[var(--ink-secondary)]">
         {message}
       </p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className={
-            isQonita
-              ? 'mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#8B1A14] px-6 text-sm font-bold text-white transition-transform hover:bg-[#74140F] active:scale-[0.98]'
-              : 'mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#1D1D1F] px-6 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98]'
-          }
+          className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98]"
         >
           {actionLabel}
         </button>
@@ -74,28 +53,13 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
-  const isQonita = isQonitaTenant()
   return (
-    <div
-      className={
-        isQonita
-          ? 'flex flex-col items-center justify-center rounded-2xl border border-[#8B1A14]/10 bg-white px-6 py-10 text-center'
-          : 'flex flex-col items-center justify-center rounded-2xl border border-black/[0.06] bg-white px-6 py-10 text-center'
-      }
-    >
-      <h3
-        className={`text-[15px] tracking-[-0.01em] ${
-          isQonita ? 'font-bold text-[#24120E]' : 'font-semibold text-[#1D1D1F]'
-        }`}
-      >
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-10 text-center">
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
         {title}
       </h3>
       {description && (
-        <p
-          className={`mt-1.5 max-w-xs text-sm leading-relaxed ${
-            isQonita ? 'text-[#6E5349]' : 'text-[#6E6E73]'
-          }`}
-        >
+        <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[var(--ink-secondary)]">
           {description}
         </p>
       )}
@@ -114,22 +78,16 @@ export function MenuSkeleton() {
       className="grid grid-cols-2 gap-x-3.5 gap-y-5 sm:gap-x-4 sm:gap-y-6"
     >
       {[1, 2, 3, 4].map((item) => (
-        <div key={item} className="flex flex-col">
-          <div
-            className={`aspect-square w-full animate-pulse rounded-[20px] ${
-              isQonita ? 'bg-[#EFE2CE]' : 'bg-black/[0.06]'
-            }`}
-          />
-          <div
-            className={`mt-2.5 h-4 w-4/5 animate-pulse rounded-md ${
-              isQonita ? 'bg-[#EEDCC5]' : 'bg-black/[0.07]'
-            }`}
-          />
-          <div
-            className={`mt-1.5 h-4 w-2/5 animate-pulse rounded-md ${
-              isQonita ? 'bg-[#E4CCB0]' : 'bg-black/[0.09]'
-            }`}
-          />
+        <div
+          key={item}
+          className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+        >
+          <div className="aspect-square w-full animate-pulse bg-[var(--bg-subtle)]" />
+          <div className="space-y-2 p-3">
+            <div className="h-4 w-4/5 animate-pulse rounded-md bg-[var(--bg-subtle)]" />
+            <div className="h-4 w-2/5 animate-pulse rounded-md bg-[var(--bg-subtle-hover)]" />
+            <div className="mt-2 h-11 w-full animate-pulse rounded-xl bg-[var(--bg-subtle)]" />
+          </div>
         </div>
       ))}
       <span className="sr-only">

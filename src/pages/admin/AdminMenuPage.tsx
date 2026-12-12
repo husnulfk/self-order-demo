@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState, ErrorState } from '../../components/StateFeedback'
@@ -16,6 +16,7 @@ import {
 } from '../../lib/api'
 import { formatRupiah } from '../../lib/format'
 import { compressImageToWebP } from '../../lib/imageCompress'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { MenuCategory, MenuItem } from '../../lib/types'
 
 type PendingDelete =
@@ -31,6 +32,7 @@ interface VariantDraft {
 export function AdminMenuPage() {
   const qc = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [isCategoryPanelOpen, setIsCategoryPanelOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
@@ -112,10 +114,10 @@ export function AdminMenuPage() {
     }
   }
 
-  const closeDrawer = () => {
+  const closeDrawer = useCallback(() => {
     setIsDrawerOpen(false)
     resetForm()
-  }
+  }, [])
 
   const openCreateDrawer = () => {
     resetForm()
@@ -274,22 +276,11 @@ export function AdminMenuPage() {
     },
   })
 
-  useEffect(() => {
-    if (!isDrawerOpen) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saveMutation.isPending) {
-        setIsDrawerOpen(false)
-        resetForm()
-      }
-    }
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [isDrawerOpen, saveMutation.isPending])
+  useDialogFocus(drawerRef, {
+    open: isDrawerOpen,
+    onClose: closeDrawer,
+    disabled: saveMutation.isPending,
+  })
 
   const handleCreateCategory = (e: FormEvent) => {
     e.preventDefault()
@@ -374,10 +365,10 @@ export function AdminMenuPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
             Kelola menu
           </h1>
-          <p className="mt-0.5 text-sm text-[#6E6E73]">
+          <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
             {allItems.length} menu ({availableCount} tersedia · {unavailableCount} habis) di {categories.length} kategori.
           </p>
         </div>
@@ -387,10 +378,10 @@ export function AdminMenuPage() {
             type="button"
             aria-expanded={isCategoryPanelOpen}
             onClick={() => setIsCategoryPanelOpen((v) => !v)}
-            className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium ring-1 ring-inset transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold ring-1 ring-inset transition-colors ${
               isCategoryPanelOpen
-                ? 'bg-[#F4ECE6] text-[#6B3E26] ring-[#6B3E26]/20'
-                : 'bg-white text-[#1D1D1F] ring-black/[0.08] hover:bg-black/[0.03]'
+                ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-ink)] ring-[var(--border-strong)]'
+                : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
             Kelola kategori ({categories.length})
@@ -398,7 +389,7 @@ export function AdminMenuPage() {
           <button
             type="button"
             onClick={openCreateDrawer}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-5 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98]"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98]"
           >
             + Tambah menu
           </button>
@@ -408,17 +399,17 @@ export function AdminMenuPage() {
       {feedback && (
         <div
           role={feedback.kind === 'error' ? 'alert' : 'status'}
-          className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs font-medium ${
+          className={`flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs font-medium ${
             feedback.kind === 'error'
-              ? 'border border-[#B42318]/20 bg-[#FEF0EE] text-[#B42318]'
-              : 'border border-[#1B6E3A]/20 bg-[#EAF7EE] text-[#1B6E3A]'
+              ? 'border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]'
+              : 'border border-[var(--status-success-ink)]/25 bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
           }`}
         >
           <span>{feedback.message}</span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="shrink-0 font-semibold underline"
+            className="min-h-[44px] shrink-0 px-2 font-semibold underline"
           >
             Tutup
           </button>
@@ -427,15 +418,15 @@ export function AdminMenuPage() {
 
       {/* Collapsible Category Manager */}
       {isCategoryPanelOpen && (
-        <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
               Kelola kategori
             </h2>
             <button
               type="button"
               onClick={() => setIsCategoryPanelOpen(false)}
-              className="text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F]"
+              className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               Sembunyikan
             </button>
@@ -448,7 +439,7 @@ export function AdminMenuPage() {
             <div>
               <label
                 htmlFor="new-category-name"
-                className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
               >
                 Nama kategori baru
               </label>
@@ -459,13 +450,13 @@ export function AdminMenuPage() {
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 placeholder="Contoh: Kopi, Non-Kopi, Snack"
-                className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
               />
             </div>
             <div>
               <label
                 htmlFor="new-category-subtitle"
-                className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
               >
                 Subjudul kategori (opsional)
               </label>
@@ -475,13 +466,13 @@ export function AdminMenuPage() {
                 value={newCategorySubtitle}
                 onChange={(e) => setNewCategorySubtitle(e.target.value)}
                 placeholder="Deskripsi singkat kategori"
-                className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
               />
             </div>
             <button
               type="submit"
               disabled={createCategoryMutation.isPending}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#1D1D1F] px-5 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98] disabled:bg-black/15 disabled:text-[#6E6E73]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
             >
               {createCategoryMutation.isPending ? 'Menambahkan...' : 'Tambah kategori'}
             </button>
@@ -490,7 +481,7 @@ export function AdminMenuPage() {
           {createCategoryMutation.isError && (
             <div
               role="alert"
-              className="mt-3 rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-sm font-medium text-[#B42318]"
+              className="mt-3 rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-danger-ink)]"
             >
               {createCategoryMutation.error instanceof Error
                 ? createCategoryMutation.error.message
@@ -503,15 +494,15 @@ export function AdminMenuPage() {
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-[#F5F5F7] py-1.5 pl-3.5 pr-2 text-xs font-medium text-[#1D1D1F]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1 pl-3.5 pr-1 text-xs font-medium text-[var(--ink-primary)]"
                 >
                   <span>{cat.name}</span>
                   {cat.subtitle && (
-                    <span className="text-[11px] font-normal text-[#6E6E73]">
+                    <span className="text-xs font-normal text-[var(--ink-secondary)]">
                       · {cat.subtitle}
                     </span>
                   )}
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] text-[#6E6E73]">
+                  <span className="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
                     {cat.items.length} menu
                   </span>
                   <button
@@ -521,7 +512,7 @@ export function AdminMenuPage() {
                       setPendingDelete({ kind: 'category', category: cat })
                     }}
                     aria-label={`Hapus kategori ${cat.name}`}
-                    className="inline-flex h-7 items-center rounded-full bg-[#FEF0EE] px-2.5 text-[11px] font-medium text-[#B42318] transition-colors hover:bg-[#FDE2DF]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--status-danger-bg)] px-3 text-xs font-semibold text-[var(--status-danger-ink)] transition-colors hover:bg-[#FDE2DF]"
                   >
                     Hapus
                   </button>
@@ -533,7 +524,7 @@ export function AdminMenuPage() {
       )}
 
       {/* Primary Task: Menu List with Search & Filters */}
-      <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
             <label htmlFor="admin-menu-search" className="sr-only">
@@ -545,14 +536,14 @@ export function AdminMenuPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama menu..."
-              className="min-h-[42px] w-full rounded-full bg-[#F5F5F7] px-4 pr-9 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-4 pr-11 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Hapus pencarian menu"
-                className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-xs font-semibold text-[#6E6E73] hover:bg-black/[0.06]"
+                className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--ink-primary)]"
               >
                 ✕
               </button>
@@ -567,7 +558,7 @@ export function AdminMenuPage() {
                 const v = e.target.value
                 setFilterCategoryId(v === 'all' ? 'all' : Number(v))
               }}
-              className="min-h-[42px] rounded-full bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] rounded-xl bg-[var(--bg-subtle)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             >
               <option value="all">Semua kategori</option>
               {categories.map((cat) => (
@@ -580,7 +571,7 @@ export function AdminMenuPage() {
             <div
               role="group"
               aria-label="Filter ketersediaan menu"
-              className="inline-flex min-h-[42px] items-center rounded-full bg-[#F5F5F7] p-1 ring-1 ring-inset ring-black/[0.08]"
+              className="inline-flex items-center rounded-xl bg-[var(--bg-subtle)] p-1 ring-1 ring-inset ring-[var(--border-subtle)]"
             >
               {(
                 [
@@ -593,10 +584,10 @@ export function AdminMenuPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => setFilterAvailability(opt.id)}
-                  className={`min-h-[32px] rounded-full px-3 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold transition-colors ${
                     filterAvailability === opt.id
-                      ? 'bg-[#1D1D1F] text-white'
-                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {opt.label}
@@ -608,7 +599,7 @@ export function AdminMenuPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-semibold text-[#6B3E26] hover:bg-[#F4ECE6]"
+                className="inline-flex min-h-[44px] items-center rounded-xl px-3 text-xs font-semibold text-[var(--brand-accent-ink)] hover:bg-[var(--brand-accent-soft)]"
               >
                 Reset filter
               </button>
@@ -617,7 +608,7 @@ export function AdminMenuPage() {
         </div>
 
         {isLoading ? (
-          <p role="status" className="text-sm text-[#6E6E73]">
+          <p role="status" className="text-sm text-[var(--ink-secondary)]">
             Memuat menu...
           </p>
         ) : isError ? (
@@ -636,7 +627,7 @@ export function AdminMenuPage() {
               <button
                 type="button"
                 onClick={openCreateDrawer}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-5 text-sm font-medium text-white hover:bg-black/85"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]"
               >
                 + Tambah menu pertama
               </button>
@@ -650,7 +641,7 @@ export function AdminMenuPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#F5F5F7] px-5 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06]"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-5 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]"
               >
                 Reset filter
               </button>
@@ -660,7 +651,7 @@ export function AdminMenuPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                   <th scope="col" className="py-3 pr-4">
                     Menu ({filteredItems.length})
                   </th>
@@ -678,7 +669,7 @@ export function AdminMenuPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/[0.06]">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {filteredItems.map((item) => {
                   const thumb = resolveAssetUrl(item.image_url)
                   const itemVariants = item.variants ?? []
@@ -686,8 +677,8 @@ export function AdminMenuPage() {
                   const isToggling =
                     toggleMutation.isPending && toggleMutation.variables?.id === item.id
                   return (
-                    <tr key={item.id} className="hover:bg-[#FAFAFB]">
-                      <td className="py-3 pr-4 font-medium text-[#1D1D1F]">
+                    <tr key={item.id} className="hover:bg-[var(--bg-canvas)]/60">
+                      <td className="py-3 pr-4 font-medium text-[var(--ink-primary)]">
                         <div className="flex items-center gap-3">
                           {thumb ? (
                             <img
@@ -697,47 +688,47 @@ export function AdminMenuPage() {
                               height={44}
                               loading="lazy"
                               decoding="async"
-                              className="h-11 w-11 shrink-0 rounded-xl bg-[#F5F5F7] object-cover ring-1 ring-black/[0.06]"
+                              className="h-11 w-11 shrink-0 rounded-xl bg-[var(--bg-subtle)] object-cover ring-1 ring-[var(--border-subtle)]"
                             />
                           ) : (
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5F5F7] text-[10px] font-medium text-[#6E6E73] ring-1 ring-inset ring-black/[0.06]">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-xs font-medium text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]">
                               Foto
                             </div>
                           )}
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="font-medium text-[#1D1D1F]">{item.name}</p>
+                              <p className="font-semibold text-[var(--ink-primary)]">{item.name}</p>
                               {item.badge && (
-                                <span className="rounded-full bg-[#FEF4E6] px-2 py-0.5 text-[10px] font-semibold text-[#8A4B08]">
+                                <span className="rounded-full bg-[var(--brand-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-accent-ink)]">
                                   {item.badge}
                                 </span>
                               )}
                               {item.allow_cheese_upgrade && (
-                                <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-medium text-[#6B3E26] ring-1 ring-inset ring-black/[0.06]">
+                                <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--brand-accent-ink)] ring-1 ring-inset ring-[var(--border-subtle)]">
                                   +{addonBadge}
                                 </span>
                               )}
                             </div>
                             {item.description && (
-                              <p className="line-clamp-1 text-xs font-normal text-[#6E6E73]">
+                              <p className="line-clamp-1 text-xs font-normal text-[var(--ink-secondary)]">
                                 {item.description}
                               </p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 pr-4 text-[#6E6E73]">
+                      <td className="py-3 pr-4 text-[var(--ink-secondary)]">
                         {item.categoryName}
                       </td>
-                      <td className="py-3 pr-4 font-medium tabular-nums text-[#1D1D1F]">
+                      <td className="py-3 pr-4 font-medium tabular-nums text-[var(--ink-primary)]">
                         {itemVariants.length > 0 ? (
                           <div className="space-y-0.5 text-xs">
                             {itemVariants.map((v) => (
                               <div key={v.id} className="tabular-nums">
-                                <span className="font-medium text-[#1D1D1F]">
+                                <span className="font-medium text-[var(--ink-primary)]">
                                   {v.name}:
                                 </span>{' '}
-                                <span className="font-semibold text-[#6B3E26]">
+                                <span className="font-semibold text-[var(--brand-accent-ink)]">
                                   {formatRupiah(v.price)}
                                 </span>
                               </div>
@@ -759,10 +750,10 @@ export function AdminMenuPage() {
                             })
                           }
                           aria-label={`Ubah status ${item.name}, saat ini ${item.is_available ? 'Tersedia' : 'Habis'}`}
-                          className={`inline-flex min-h-[40px] items-center rounded-full px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                          className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
                             item.is_available
-                              ? 'bg-[#EAF7EE] text-[#1B6E3A] hover:bg-[#DCF1E3]'
-                              : 'bg-[#FEF0EE] text-[#B42318] hover:bg-[#FDE2DF]'
+                              ? 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)] hover:bg-[#DCF1E3]'
+                              : 'bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] hover:bg-[#FDE2DF]'
                           }`}
                         >
                           {isToggling
@@ -777,7 +768,7 @@ export function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => handleEdit(item)}
-                            className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5F5F7] px-4 text-xs font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06]"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]"
                           >
                             Edit
                           </button>
@@ -787,7 +778,7 @@ export function AdminMenuPage() {
                               setDeleteError(null)
                               setPendingDelete({ kind: 'menu', item })
                             }}
-                            className="inline-flex min-h-[40px] items-center rounded-full bg-[#FEF0EE] px-4 text-xs font-medium text-[#B42318] hover:bg-[#FDE2DF]"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--status-danger-bg)] px-4 text-xs font-semibold text-[var(--status-danger-ink)] hover:bg-[#FDE2DF]"
                           >
                             Hapus
                           </button>
@@ -805,7 +796,7 @@ export function AdminMenuPage() {
       {/* Slide-over Drawer for Create / Edit Menu */}
       {isDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-black/40 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 flex justify-end bg-[#201A16]/50 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="menu-drawer-title"
@@ -815,16 +806,20 @@ export function AdminMenuPage() {
             }
           }}
         >
-          <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-[0_20px_60px_rgba(0,0,0,0.24)]">
-            <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4">
+          <div
+            ref={drawerRef}
+            tabIndex={-1}
+            className="flex h-full w-full max-w-2xl flex-col bg-[var(--bg-surface)] shadow-[0_20px_50px_rgba(32,26,22,0.24)] focus:outline-none"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
               <div>
                 <h2
                   id="menu-drawer-title"
-                  className="text-lg font-semibold tracking-[-0.015em] text-[#1D1D1F]"
+                  className="text-lg font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
                 >
                   {editingItem ? `Edit menu: ${editingItem.name}` : 'Tambah menu baru'}
                 </h2>
-                <p className="text-xs text-[#6E6E73]">
+                <p className="text-xs text-[var(--ink-secondary)]">
                   Lengkapi nama, harga, kategori, serta varian atau add-on bila diperlukan.
                 </p>
               </div>
@@ -833,7 +828,7 @@ export function AdminMenuPage() {
                 disabled={saveMutation.isPending}
                 onClick={closeDrawer}
                 aria-label="Tutup form menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-medium text-[#1D1D1F] hover:bg-black/[0.08] disabled:opacity-50"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
               >
                 ✕
               </button>
@@ -848,7 +843,7 @@ export function AdminMenuPage() {
                 <div>
                   <label
                     htmlFor="menu-name"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Nama menu
                   </label>
@@ -859,14 +854,14 @@ export function AdminMenuPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Contoh: Kopi Susu Gula Aren"
-                    className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                    className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="menu-price"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Harga dasar (Rp)
                   </label>
@@ -880,14 +875,14 @@ export function AdminMenuPage() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="25000"
-                    className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm tabular-nums text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                    className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm tabular-nums text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="menu-category"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Kategori
                   </label>
@@ -895,7 +890,7 @@ export function AdminMenuPage() {
                     id="menu-category"
                     value={categoryId || String(categories[0]?.id ?? '')}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+                    className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                   >
                     {categories.length === 0 ? (
                       <option value="1">Default</option>
@@ -912,7 +907,7 @@ export function AdminMenuPage() {
                 <div>
                   <label
                     htmlFor="menu-badge"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Label promo (opsional)
                   </label>
@@ -922,14 +917,14 @@ export function AdminMenuPage() {
                     value={badge}
                     onChange={(e) => setBadge(e.target.value)}
                     placeholder="Mis. Best Seller, Favorit, Baru"
-                    className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                    className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="menu-desc"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Deskripsi (opsional)
                   </label>
@@ -939,18 +934,18 @@ export function AdminMenuPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Keterangan singkat menu"
-                    className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                    className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 {/* Variants Editor */}
-                <div className="rounded-2xl border border-black/[0.06] bg-[#F5F5F7] p-4 sm:col-span-2">
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:col-span-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#1D1D1F]">
+                      <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                         Varian menu (opsional)
                       </h3>
-                      <p className="text-xs text-[#6E6E73]">
+                      <p className="text-xs text-[var(--ink-secondary)]">
                         Tambahkan jika menu memiliki pilihan ukuran, suhu, atau varian harga berbeda.
                       </p>
                     </div>
@@ -962,7 +957,7 @@ export function AdminMenuPage() {
                           { name: '', price: price || '15000', is_available: true },
                         ])
                       }
-                      className="inline-flex min-h-[38px] items-center rounded-full bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                      className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
                     >
                       + Tambah varian
                     </button>
@@ -973,10 +968,11 @@ export function AdminMenuPage() {
                       {variants.map((v, idx) => (
                         <div
                           key={idx}
-                          className="grid gap-2 rounded-xl bg-white p-2.5 ring-1 ring-inset ring-black/[0.06] sm:grid-cols-[1fr_130px_auto_auto] sm:items-center"
+                          className="grid gap-2 rounded-xl bg-[var(--bg-surface)] p-2.5 ring-1 ring-inset ring-[var(--border-subtle)] sm:grid-cols-[1fr_130px_auto_auto] sm:items-center"
                         >
                           <input
                             type="text"
+                            aria-label={`Nama varian ${idx + 1}`}
                             value={v.name}
                             onChange={(e) =>
                               setVariants((prev) =>
@@ -986,10 +982,11 @@ export function AdminMenuPage() {
                               )
                             }
                             placeholder="Nama varian (mis. Regular, Iced)"
-                            className="min-h-[40px] rounded-lg bg-[#F5F5F7] px-3 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08]"
+                            className="min-h-[44px] rounded-lg bg-[var(--bg-subtle)] px-3 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)]"
                           />
                           <input
                             type="number"
+                            aria-label={`Harga varian ${idx + 1}`}
                             min={1}
                             value={v.price}
                             onChange={(e) =>
@@ -1000,9 +997,9 @@ export function AdminMenuPage() {
                               )
                             }
                             placeholder="Harga (Rp)"
-                            className="min-h-[40px] rounded-lg bg-[#F5F5F7] px-3 text-sm tabular-nums text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08]"
+                            className="min-h-[44px] rounded-lg bg-[var(--bg-subtle)] px-3 text-sm tabular-nums text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)]"
                           />
-                          <label className="inline-flex items-center gap-1.5 px-2 text-xs font-medium text-[#1D1D1F]">
+                          <label className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[var(--ink-primary)]">
                             <input
                               type="checkbox"
                               checked={v.is_available}
@@ -1023,7 +1020,7 @@ export function AdminMenuPage() {
                             onClick={() =>
                               setVariants((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-[#FEF0EE] px-3 text-xs font-medium text-[#B42318] hover:bg-[#FDE2DF]"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--status-danger-bg)] px-3 text-xs font-semibold text-[var(--status-danger-ink)] hover:bg-[#FDE2DF]"
                           >
                             Hapus
                           </button>
@@ -1034,13 +1031,13 @@ export function AdminMenuPage() {
                 </div>
 
                 {/* Add-on / Upgrade Options */}
-                <div className="rounded-2xl border border-black/[0.06] bg-[#F5F5F7] p-4 sm:col-span-2">
-                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#1D1D1F]">
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:col-span-2">
+                  <label className="flex min-h-[44px] items-center gap-2.5 text-sm font-semibold text-[var(--ink-primary)]">
                     <input
                       type="checkbox"
                       checked={allowCheeseUpgrade}
                       onChange={(e) => setAllowCheeseUpgrade(e.target.checked)}
-                      className="h-4 w-4 accent-[#1D1D1F]"
+                      className="h-4 w-4 accent-[var(--brand-primary)]"
                     />
                     Aktifkan opsi tambahan (add-on)
                   </label>
@@ -1048,51 +1045,63 @@ export function AdminMenuPage() {
                   {allowCheeseUpgrade && (
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-[#6E6E73]">
+                        <label
+                          htmlFor="addon-label"
+                          className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]"
+                        >
                           Nama opsi tambahan
                         </label>
                         <input
+                          id="addon-label"
                           type="text"
                           value={cheeseUpgradeLabel}
                           onChange={(e) => setCheeseUpgradeLabel(e.target.value)}
                           placeholder="Mis. Extra Shot / Extra Topping"
-                          className="min-h-[40px] w-full rounded-xl bg-white px-3 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08]"
+                          className="min-h-[44px] w-full rounded-xl bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)]"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-[#6E6E73]">
+                        <label
+                          htmlFor="addon-price"
+                          className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]"
+                        >
                           Biaya tambahan (Rp)
                         </label>
                         <input
+                          id="addon-price"
                           type="number"
                           min={500}
                           step={500}
                           value={cheeseUpgradePrice}
                           onChange={(e) => setCheeseUpgradePrice(e.target.value)}
-                          className="min-h-[40px] w-full rounded-xl bg-white px-3 text-sm tabular-nums text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08]"
+                          className="min-h-[44px] w-full rounded-xl bg-[var(--bg-surface)] px-3 text-sm tabular-nums text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)]"
                         />
                       </div>
-                      <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+                      <label className="flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
                         <input
                           type="checkbox"
                           checked={cheeseUpgradePerPcs}
                           onChange={(e) => setCheeseUpgradePerPcs(e.target.checked)}
-                          className="h-4 w-4 accent-[#1D1D1F]"
+                          className="h-4 w-4 accent-[var(--brand-primary)]"
                         />
                         Hitung per pcs / satuan
                       </label>
                       {cheeseUpgradePerPcs && (
                         <div>
-                          <label className="mb-1 block text-xs font-medium text-[#6E6E73]">
+                          <label
+                            htmlFor="addon-max-pcs"
+                            className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]"
+                          >
                             Maks. pcs tambahan
                           </label>
                           <input
+                            id="addon-max-pcs"
                             type="number"
                             min={1}
                             max={30}
                             value={cheeseUpgradeMaxPcs}
                             onChange={(e) => setCheeseUpgradeMaxPcs(e.target.value)}
-                            className="min-h-[40px] w-full rounded-xl bg-white px-3 text-sm tabular-nums text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08]"
+                            className="min-h-[44px] w-full rounded-xl bg-[var(--bg-surface)] px-3 text-sm tabular-nums text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)]"
                           />
                         </div>
                       )}
@@ -1103,7 +1112,7 @@ export function AdminMenuPage() {
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="menu-image-url"
-                    className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+                    className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
                   >
                     Foto menu (opsional)
                   </label>
@@ -1116,10 +1125,10 @@ export function AdminMenuPage() {
                         height={64}
                         loading="lazy"
                         decoding="async"
-                        className="h-16 w-16 shrink-0 rounded-xl bg-[#F5F5F7] object-cover ring-1 ring-black/[0.08]"
+                        className="h-16 w-16 shrink-0 rounded-xl bg-[var(--bg-subtle)] object-cover ring-1 ring-[var(--border-subtle)]"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#F5F5F7] text-[11px] font-medium text-[#6E6E73] ring-1 ring-inset ring-black/[0.06]">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-xs font-medium text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]">
                         Tanpa foto
                       </div>
                     )}
@@ -1133,10 +1142,10 @@ export function AdminMenuPage() {
                           accept="image/jpeg,image/png,image/webp"
                           onChange={handleFileChange}
                           disabled={uploadMutation.isPending}
-                          className="block max-w-xs text-xs text-[#6E6E73] file:mr-3 file:min-h-[38px] file:cursor-pointer file:rounded-full file:border-0 file:bg-[#1D1D1F] file:px-4 file:text-xs file:font-medium file:text-white hover:file:bg-black/85"
+                          className="block max-w-xs text-xs text-[var(--ink-secondary)] file:mr-3 file:min-h-[44px] file:cursor-pointer file:rounded-xl file:border-0 file:bg-[var(--brand-primary)] file:px-4 file:text-xs file:font-semibold file:text-[var(--brand-on-primary)] hover:file:bg-[var(--brand-primary-hover)]"
                         />
                         {uploadMutation.isPending && (
-                          <span className="text-xs font-medium text-[#6E6E73]">
+                          <span className="text-xs font-medium text-[var(--ink-secondary)]">
                             Mengunggah foto...
                           </span>
                         )}
@@ -1149,7 +1158,7 @@ export function AdminMenuPage() {
                                 fileInputRef.current.value = ''
                               }
                             }}
-                            className="inline-flex min-h-[36px] items-center rounded-full bg-[#FEF0EE] px-3 text-xs font-medium text-[#B42318] hover:bg-[#FDE2DF]"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--status-danger-bg)] px-3.5 text-xs font-semibold text-[var(--status-danger-ink)] hover:bg-[#FDE2DF]"
                           >
                             Hapus foto
                           </button>
@@ -1162,10 +1171,10 @@ export function AdminMenuPage() {
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
                         placeholder="Atau tempel URL gambar (/uploads/menu/... atau https://...)"
-                        className="min-h-[42px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+                        className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                       />
                       {uploadMutation.isError && (
-                        <p role="alert" className="text-xs font-medium text-[#B42318]">
+                        <p role="alert" className="text-xs font-medium text-[var(--status-danger-ink)]">
                           {uploadMutation.error instanceof Error
                             ? uploadMutation.error.message
                             : 'Gagal mengunggah gambar.'}
@@ -1178,7 +1187,7 @@ export function AdminMenuPage() {
                 {saveMutation.isError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-sm font-medium text-[#B42318] sm:col-span-2"
+                    className="rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-danger-ink)] sm:col-span-2"
                   >
                     {saveMutation.error instanceof Error
                       ? saveMutation.error.message
@@ -1188,12 +1197,12 @@ export function AdminMenuPage() {
               </div>
             </form>
 
-            <div className="flex items-center justify-end gap-2 border-t border-black/[0.06] bg-white px-6 py-4">
+            <div className="flex items-center justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
               <button
                 type="button"
                 disabled={saveMutation.isPending}
                 onClick={closeDrawer}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#F5F5F7] px-5 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-5 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
               >
                 Batal
               </button>
@@ -1201,7 +1210,7 @@ export function AdminMenuPage() {
                 type="submit"
                 form="admin-menu-form"
                 disabled={saveMutation.isPending || uploadMutation.isPending}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-6 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98] disabled:bg-black/15 disabled:text-[#6E6E73]"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
               >
                 {saveMutation.isPending
                   ? 'Menyimpan...'

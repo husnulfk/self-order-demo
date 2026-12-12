@@ -37,11 +37,11 @@ function roleBadgeClass(role: string): string {
   switch (role) {
     case 'owner':
     case 'admin':
-      return 'bg-[#F4ECE6] text-[#6B3E26]'
+      return 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-ink)]'
     case 'kitchen':
-      return 'bg-[#FEF4E6] text-[#8A4B08]'
+      return 'bg-[var(--status-warning-bg)] text-[var(--status-warning-ink)]'
     default:
-      return 'bg-[#EAF7EE] text-[#1B6E3A]'
+      return 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
   }
 }
 
@@ -114,16 +114,16 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+        <h1 className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
           Kelola akun staf &amp; pemilik
         </h1>
-        <p className="mt-0.5 text-sm text-[#6E6E73]">
+        <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
           Tambah dan atur akun staf outlet ini.
         </p>
       </div>
 
-      <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
           Tambah akun baru
         </h2>
 
@@ -131,7 +131,7 @@ export function AdminUsersPage() {
           <div>
             <label
               htmlFor="new-username"
-              className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Username
             </label>
@@ -144,16 +144,16 @@ export function AdminUsersPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Contoh: kasir1"
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
           </div>
 
           <div>
             <label
               htmlFor="new-password"
-              className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
-              Password
+              Kata sandi
             </label>
             <input
               id="new-password"
@@ -163,14 +163,14 @@ export function AdminUsersPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
           </div>
 
           <div>
             <label
               htmlFor="new-role"
-              className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Role
             </label>
@@ -183,14 +183,14 @@ export function AdminUsersPage() {
                   setRole(v)
                 }
               }}
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             >
               <option value="cashier">Kasir</option>
               <option value="kitchen">Dapur</option>
               <option value="admin">Admin</option>
               <option value="owner">Owner</option>
             </select>
-            <p className="mt-1.5 text-xs text-[#6E6E73]">
+            <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
               {ROLE_DESCRIPTIONS[role]}
             </p>
           </div>
@@ -198,7 +198,7 @@ export function AdminUsersPage() {
           {createMutation.isError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-sm font-medium text-[#B42318] sm:col-span-3"
+              className="rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-danger-ink)] sm:col-span-3"
             >
               {createMutation.error instanceof Error
                 ? createMutation.error.message
@@ -209,7 +209,7 @@ export function AdminUsersPage() {
           {successMsg && (
             <div
               role="status"
-              className="rounded-xl border border-[#1B6E3A]/20 bg-[#EAF7EE] px-3.5 py-2.5 text-sm font-medium text-[#1B6E3A] sm:col-span-3"
+              className="rounded-xl border border-[var(--status-success-ink)]/25 bg-[var(--status-success-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-success-ink)] sm:col-span-3"
             >
               {successMsg}
             </div>
@@ -219,7 +219,7 @@ export function AdminUsersPage() {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-5 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98] disabled:bg-black/15 disabled:text-[#6E6E73]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
             >
               {createMutation.isPending ? 'Menyimpan...' : 'Buat akun'}
             </button>
@@ -227,15 +227,15 @@ export function AdminUsersPage() {
         </form>
       </section>
 
-      <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <h2 className="mb-4 text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
           Daftar akun
         </h2>
 
         {deleteMutation.isError && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-sm font-medium text-[#B42318]"
+            className="mb-4 rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-danger-ink)]"
           >
             {deleteMutation.error instanceof Error
               ? deleteMutation.error.message
@@ -244,7 +244,7 @@ export function AdminUsersPage() {
         )}
 
         {isLoading ? (
-          <p role="status" className="text-sm text-[#6E6E73]">
+          <p role="status" className="text-sm text-[var(--ink-secondary)]">
             Memuat daftar akun...
           </p>
         ) : isError ? (
@@ -261,7 +261,7 @@ export function AdminUsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                   <th scope="col" className="py-3 pr-4">
                     Username
                   </th>
@@ -276,12 +276,12 @@ export function AdminUsersPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/[0.06]">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {users.map((item) => {
                   const isSelf = currentUser?.username === item.username
                   return (
                     <tr key={item.id}>
-                      <td className="py-3 pr-4 font-medium text-[#1D1D1F]">
+                      <td className="py-3 pr-4 font-semibold text-[var(--ink-primary)]">
                         {item.username}
                       </td>
                       <td className="py-3 pr-4">
@@ -291,12 +291,12 @@ export function AdminUsersPage() {
                           {roleLabel(item.role)}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#6E6E73]">
+                      <td className="py-3 pr-4 text-xs text-[var(--ink-secondary)]">
                         {formatDateTime(item.created_at)}
                       </td>
                       <td className="py-3 text-right">
                         {isSelf ? (
-                          <span className="inline-flex min-h-[44px] items-center px-3 text-xs font-medium text-[#6E6E73]">
+                          <span className="inline-flex min-h-[44px] items-center px-3 text-xs font-medium text-[var(--ink-secondary)]">
                             Akun aktif
                           </span>
                         ) : (
@@ -307,7 +307,7 @@ export function AdminUsersPage() {
                               setDeleteError(null)
                               setPendingDeleteUser(item)
                             }}
-                            className="inline-flex min-h-[44px] items-center rounded-full bg-[#FEF0EE] px-4 text-xs font-medium text-[#B42318] hover:bg-[#FDE2DF] disabled:opacity-50"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--status-danger-bg)] px-4 text-xs font-semibold text-[var(--status-danger-ink)] hover:bg-[#FDE2DF] disabled:opacity-50"
                           >
                             Hapus
                           </button>

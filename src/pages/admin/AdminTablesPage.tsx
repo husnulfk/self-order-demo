@@ -106,19 +106,19 @@ export function AdminTablesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
-        Kelola meja & QR
+      <h1 className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+        Kelola meja &amp; QR
       </h1>
 
-      <section className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
           Tambah meja baru
         </h2>
         <form onSubmit={handleSubmit} className="mt-4 flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
             <label
               htmlFor="table-number"
-              className="mb-1.5 block text-sm font-medium text-[#1D1D1F]"
+              className="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]"
             >
               Nomor / nama meja
             </label>
@@ -129,13 +129,13 @@ export function AdminTablesPage() {
               value={tableNumber}
               onChange={(e) => setTableNumber(e.target.value)}
               placeholder="Contoh: 01 atau A1"
-              className="min-h-[44px] w-full rounded-xl bg-[#F5F5F7] px-3.5 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#6E6E73]/80 focus:bg-white focus:ring-[#1D1D1F]"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
             />
           </div>
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-5 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.98] disabled:bg-black/15 disabled:text-[#6E6E73]"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
           >
             {createMutation.isPending ? 'Membuat...' : 'Buat meja & QR'}
           </button>
@@ -143,7 +143,7 @@ export function AdminTablesPage() {
         {createMutation.isError && (
           <div
             role="alert"
-            className="mt-3 rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-sm font-medium text-[#B42318]"
+            className="mt-3 rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-danger-ink)]"
           >
             {createMutation.error instanceof Error
               ? createMutation.error.message
@@ -153,13 +153,13 @@ export function AdminTablesPage() {
         {successMsg && (
           <div
             role="status"
-            className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#1B6E3A]/20 bg-[#EAF7EE] px-3.5 py-2.5 text-sm font-medium text-[#1B6E3A]"
+            className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[var(--status-success-ink)]/25 bg-[var(--status-success-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--status-success-ink)]"
           >
             <span>{successMsg}</span>
             <button
               type="button"
               onClick={() => setSuccessMsg(null)}
-              className="shrink-0 text-xs font-semibold underline"
+              className="min-h-[44px] shrink-0 px-2 text-xs font-semibold underline"
             >
               Tutup
             </button>
@@ -168,12 +168,12 @@ export function AdminTablesPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+        <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
           Daftar meja
         </h2>
 
         {isLoading ? (
-          <p role="status" className="text-sm text-[#6E6E73]">
+          <p role="status" className="text-sm text-[var(--ink-secondary)]">
             Memuat daftar meja...
           </p>
         ) : isError ? (
@@ -216,22 +216,22 @@ export function AdminTablesPage() {
               return (
                 <article
                   key={table.id}
-                  className="flex flex-col items-center rounded-[24px] border border-black/[0.06] bg-white p-5 text-center shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                  className="flex flex-col items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-center"
                 >
-                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+                  <h3 className="text-lg font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                     Meja {table.number}
                   </h3>
                   <span
                     className={`mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       table.is_active
-                        ? 'bg-[#EAF7EE] text-[#1B6E3A]'
-                        : 'bg-[#FEF0EE] text-[#B42318]'
+                        ? 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
+                        : 'bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]'
                     }`}
                   >
                     Status: {table.is_active ? 'Aktif' : 'Nonaktif'}
                   </span>
 
-                  <div className="my-4 rounded-2xl border border-black/[0.06] bg-white p-3">
+                  <div className="my-4 rounded-xl border border-[var(--border-subtle)] bg-white p-3">
                     <QRCodeCanvas
                       id={`table-qr-${table.id}`}
                       value={tableUrl}
@@ -243,7 +243,7 @@ export function AdminTablesPage() {
 
                   <p
                     title={tableUrl}
-                    className="w-full truncate rounded-xl bg-[#F5F5F7] px-3 py-1.5 font-mono text-xs text-[#6E6E73]"
+                    className="w-full truncate rounded-lg bg-[var(--bg-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--ink-secondary)]"
                   >
                     {localTablePath}
                   </p>
@@ -252,7 +252,7 @@ export function AdminTablesPage() {
                     <button
                       type="button"
                       onClick={() => handleDownloadQr(table.id, table.number)}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#1D1D1F] px-4 text-sm font-medium text-white transition-transform hover:bg-black/85 active:scale-[0.985]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.985]"
                     >
                       Unduh QR (PNG)
                     </button>
@@ -262,10 +262,10 @@ export function AdminTablesPage() {
                         onClick={() => {
                           void handleCopyTableUrl(table.id, tableUrl)
                         }}
-                        className={`inline-flex min-h-[40px] items-center justify-center rounded-full px-3 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center justify-center rounded-xl px-3 text-xs font-semibold transition-colors ${
                           copiedTableId === table.id
-                            ? 'bg-[#EAF7EE] text-[#1B6E3A]'
-                            : 'bg-[#F5F5F7] text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.06]'
+                            ? 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
+                            : 'bg-[var(--bg-subtle)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]'
                         }`}
                       >
                         {copiedTableId === table.id ? '✓ Tersalin' : 'Salin link'}
@@ -274,7 +274,7 @@ export function AdminTablesPage() {
                         href={localTablePath}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-white px-3 text-xs font-semibold text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
                       >
                         Buka menu
                       </a>
@@ -285,7 +285,7 @@ export function AdminTablesPage() {
                         setDeleteError(null)
                         setPendingDeleteTable(table)
                       }}
-                      className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full bg-[#FEF0EE] px-4 text-xs font-semibold text-[#B42318] transition-colors hover:bg-[#FDE2DF]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--status-danger-bg)] px-4 text-xs font-semibold text-[var(--status-danger-ink)] transition-colors hover:bg-[#FDE2DF]"
                     >
                       Hapus meja
                     </button>

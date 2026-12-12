@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { formatRupiah } from '../lib/format'
+import { isQonitaTenant } from '../lib/tenant'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import type { CartItem } from '../lib/types'
 import { EmptyState } from './StateFeedback'
 
@@ -29,29 +31,21 @@ export function CartSheet({
   onCheckout,
 }: CartSheetProps) {
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({})
+  const dialogRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        onClose()
-      }
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, isSubmitting, onClose])
+  useDialogFocus(dialogRef, {
+    open: isOpen,
+    onClose,
+    disabled: isSubmitting,
+  })
 
   if (!isOpen) return null
+  const isQonita = isQonitaTenant()
   const totalQty = items.reduce((sum, item) => sum + item.qty, 0)
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-[#18221D]/45 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-[#201A16]/50 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cart-sheet-title"
@@ -61,22 +55,29 @@ export function CartSheet({
         }
       }}
     >
-      <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-[#F7F8F5] shadow-[0_20px_60px_rgba(24,34,29,0.24)] sm:rounded-[28px]">
-        <div className="flex flex-col items-center bg-white pt-2.5 sm:hidden">
-          <span aria-hidden="true" className="h-1 w-9 rounded-full bg-[#18221D]/15" />
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-[var(--bg-canvas)] shadow-[0_20px_50px_rgba(32,26,22,0.24)] focus:outline-none sm:rounded-2xl"
+      >
+        <div className="flex flex-col items-center bg-[var(--bg-surface)] pt-2.5 sm:hidden">
+          <span
+            aria-hidden="true"
+            className="h-1 w-10 rounded-full bg-[var(--border-strong)]"
+          />
         </div>
 
-        <div className="flex items-center justify-between border-b border-[#18221D]/8 bg-white px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5">
           <div>
             <h2
               id="cart-sheet-title"
-              className="font-display text-[18px] font-bold tracking-[-0.015em] text-[#18221D]"
+              className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
             >
               Keranjang pesanan
             </h2>
-            <p className="text-xs text-[#526058]">
-              {tableNumber ? `Meja ${tableNumber}, ` : ''}
-              {totalQty > 0 ? `${totalQty} item siap dibayar dengan QRIS` : 'Pilih menu untuk mulai pesan'}
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {tableNumber ? `Meja ${tableNumber} · ` : ''}
+              {totalQty > 0 ? `${totalQty} item · Bayar dengan QRIS` : 'Pilih menu untuk mulai pesan'}
             </p>
           </div>
           <button
@@ -84,7 +85,7 @@ export function CartSheet({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Tutup keranjang"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F8F5] text-sm font-medium text-[#18221D] transition-colors hover:bg-[#18221D]/8 disabled:opacity-50"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
           >
             ✕
           </button>
@@ -94,19 +95,23 @@ export function CartSheet({
           {items.length === 0 ? (
             <EmptyState
               title="Keranjang masih kosong"
-              description="Pilih kopi atau pastry favorit Anda untuk melanjutkan pembayaran."
+              description={
+                isQonita
+                  ? 'Pilih dimsum atau minuman dari menu untuk mulai pesan.'
+                  : 'Pilih menu terlebih dahulu untuk melanjutkan pembayaran.'
+              }
               action={
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#1E4D3B] px-6 text-sm font-semibold text-white hover:bg-[#15392B]"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-semibold text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]"
                 >
                   Pilih menu
                 </button>
               }
             />
           ) : (
-            <ul className="divide-y divide-[#18221D]/8 overflow-hidden rounded-2xl border border-[#18221D]/8 bg-white">
+            <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {items.map((entry) => {
                 const {
                   lineKey,
@@ -118,32 +123,36 @@ export function CartSheet({
                   qty,
                   note,
                 } = entry
-                const addonLabel = menuItem.cheese_upgrade_label?.trim() || 'Opsi tambahan'
+                const addonLabel =
+                  menuItem.cheese_upgrade_label?.trim() ||
+                  (isQonita ? 'Tambah Isi Keju' : 'Opsi Tambahan')
                 const showNoteInput = Boolean(note) || Boolean(expandedNotes[lineKey])
 
                 return (
                   <li key={lineKey} className="space-y-2.5 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#18221D]">
+                        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
                           {menuItem.name}
                           {variant ? ` (${variant.name})` : ''}
                         </h3>
                         {cheeseUpgrade && (
-                          <p className="mt-1 inline-flex items-center rounded-full bg-[#F7EEDF] px-2.5 py-0.5 text-xs font-semibold text-[#8A5112]">
+                          <p className="mt-1 inline-flex items-center rounded-full bg-[var(--brand-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-accent-ink)]">
                             + {addonLabel}
-                            {menuItem.cheese_upgrade_per_pcs ? ` (${cheeseUpgradeQty} pcs)` : ''}
+                            {menuItem.cheese_upgrade_per_pcs
+                              ? ` (${cheeseUpgradeQty} pcs)`
+                              : ''}
                           </p>
                         )}
-                        <p className="mt-1 text-[13px] tabular-nums text-[#526058]">
+                        <p className="mt-1 text-[13px] tabular-nums text-[var(--ink-secondary)]">
                           {formatRupiah(unitPrice)} × {qty} ={' '}
-                          <span className="font-semibold text-[#18221D]">
+                          <span className="font-bold text-[var(--brand-primary)]">
                             {formatRupiah(unitPrice * qty)}
                           </span>
                         </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1 rounded-full bg-[#F7F8F5] p-1 ring-1 ring-inset ring-[#18221D]/10">
+                      <div className="flex shrink-0 items-center gap-1 rounded-xl bg-[var(--bg-subtle)] p-1 ring-1 ring-inset ring-[var(--border-subtle)]">
                         <button
                           type="button"
                           onClick={() => onUpdateQty(lineKey, qty - 1)}
@@ -154,8 +163,8 @@ export function CartSheet({
                           }
                           className={
                             qty === 1
-                              ? 'flex h-9 w-9 items-center justify-center rounded-full bg-[#FEF0EE] text-[#B42318] transition-colors hover:bg-[#FDE2DF]'
-                              : 'flex h-9 w-9 items-center justify-center rounded-full bg-white text-base font-semibold text-[#18221D] shadow-xs hover:bg-[#18221D]/5'
+                              ? 'flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] transition-colors hover:bg-[#FDE2DF]'
+                              : 'flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)]'
                           }
                         >
                           {qty === 1 ? (
@@ -178,7 +187,7 @@ export function CartSheet({
                           )}
                         </button>
                         <span
-                          className="min-w-[26px] text-center text-sm font-semibold tabular-nums text-[#18221D]"
+                          className="min-w-[26px] text-center text-sm font-bold tabular-nums text-[var(--ink-primary)]"
                           aria-live="polite"
                         >
                           {qty}
@@ -187,7 +196,7 @@ export function CartSheet({
                           type="button"
                           onClick={() => onUpdateQty(lineKey, qty + 1)}
                           aria-label={`Tambah jumlah ${menuItem.name}`}
-                          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1E4D3B] text-base font-semibold text-white hover:bg-[#15392B]"
+                          className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)]"
                         >
                           +
                         </button>
@@ -205,8 +214,12 @@ export function CartSheet({
                           maxLength={120}
                           value={note}
                           onChange={(e) => onUpdateNote(lineKey, e.target.value)}
-                          placeholder="Catatan opsional, mis. less sugar atau sedikit es"
-                          className="min-h-[42px] w-full rounded-xl bg-[#F7F8F5] px-3.5 text-sm text-[#18221D] ring-1 ring-inset ring-[#18221D]/10 placeholder:text-[#526058]/70 focus:bg-white focus:ring-[#1E4D3B]"
+                          placeholder={
+                            isQonita
+                              ? 'Contoh: chilli oil pisah, kurang pedas, sedikit es'
+                              : 'Catatan opsional, mis. less sugar atau tanpa es'
+                          }
+                          className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
                         />
                       </div>
                     ) : (
@@ -215,9 +228,9 @@ export function CartSheet({
                         onClick={() =>
                           setExpandedNotes((prev) => ({ ...prev, [lineKey]: true }))
                         }
-                        className="inline-flex min-h-[32px] items-center text-xs font-medium text-[#526058] hover:text-[#1E4D3B]"
+                        className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--brand-accent-ink)] hover:underline"
                       >
-                        + Tambah catatan barista
+                        + Tambah catatan dapur
                       </button>
                     )}
                   </li>
@@ -229,20 +242,24 @@ export function CartSheet({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-2xl border border-[#B42318]/20 bg-[#FEF0EE] px-4 py-3 text-sm font-medium text-[#B42318]"
+              className="rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-4 py-3 text-sm font-medium text-[var(--status-danger-ink)]"
             >
               {errorMessage}
             </div>
           )}
         </div>
 
-        <div className="border-t border-[#18221D]/8 bg-white px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="mb-3 flex items-baseline justify-between">
             <div>
-              <span className="text-sm font-medium text-[#526058]">Total pembayaran</span>
-              <span className="ml-1.5 text-xs text-[#526058]">({totalQty} item)</span>
+              <span className="text-sm font-semibold text-[var(--ink-secondary)]">
+                Total pembayaran
+              </span>
+              <span className="ml-1.5 text-xs text-[var(--ink-secondary)]">
+                ({totalQty} item)
+              </span>
             </div>
-            <span className="font-display text-lg font-bold tabular-nums tracking-[-0.02em] text-[#18221D]">
+            <span className="text-lg font-extrabold tabular-nums tracking-[-0.02em] text-[var(--brand-primary)]">
               {formatRupiah(totalPrice)}
             </span>
           </div>
@@ -250,18 +267,18 @@ export function CartSheet({
             type="button"
             disabled={items.length === 0 || isSubmitting}
             onClick={onCheckout}
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#1E4D3B] px-5 text-[15px] font-semibold text-white transition-transform hover:bg-[#15392B] active:scale-[0.985] disabled:bg-[#18221D]/15 disabled:text-[#526058]"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-[15px] font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.985] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
           >
             {isSubmitting ? (
               <>
                 <span
                   aria-hidden="true"
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
                 />
-                Membuat kode QRIS...
+                Membuat QRIS...
               </>
             ) : (
-              `Lanjut bayar ${formatRupiah(totalPrice)}`
+              `Bayar QRIS · ${formatRupiah(totalPrice)}`
             )}
           </button>
         </div>

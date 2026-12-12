@@ -1,5 +1,6 @@
 import { resolveAssetUrl } from '../lib/api'
 import { formatRupiah } from '../lib/format'
+import { isQonitaTenant } from '../lib/tenant'
 import type { MenuItem } from '../lib/types'
 
 interface MenuCardProps {
@@ -19,6 +20,7 @@ export function MenuCard({
   onUpdateQty,
   onCustomize,
 }: MenuCardProps) {
+  const isQonita = isQonitaTenant()
   const unavailable = !item.is_available
   const imageSrc = resolveAssetUrl(item.image_url)
   const variants = item.variants ?? []
@@ -37,19 +39,24 @@ export function MenuCard({
   })()
 
   const metaHints: string[] = []
-  if (hasVariants) metaHints.push(`${variants.length} pilihan`)
-  if (hasUpgrade && !unavailable) metaHints.push(addonShortLabel)
+  if (hasVariants) metaHints.push(`${variants.length} varian`)
+  if (hasUpgrade && !unavailable) metaHints.push(`+${isQonita ? 'Keju' : addonShortLabel}`)
 
   return (
-    <article className={`group flex flex-col ${unavailable ? 'opacity-65' : ''}`}>
-      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-white ring-1 ring-inset ring-[#18221D]/8">
-        <button
-          type="button"
-          disabled={unavailable}
-          onClick={() => onCustomize(item)}
-          aria-label={`Lihat detail ${item.name}`}
-          className="block h-full w-full text-left focus-visible:outline-offset-[-2px]"
-        >
+    <article
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] ${
+        unavailable ? 'opacity-75' : ''
+      }`}
+    >
+      {/* Single clickable detail button wrapping photo + metadata (no duplicate tab stops) */}
+      <button
+        type="button"
+        disabled={unavailable}
+        onClick={() => onCustomize(item)}
+        aria-label={`Lihat detail ${item.name}, ${priceDisplay}`}
+        className="flex flex-1 flex-col text-left focus-visible:outline-offset-[-2px]"
+      >
+        <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-subtle)]">
           {imageSrc ? (
             <img
               src={imageSrc}
@@ -58,134 +65,132 @@ export function MenuCard({
               height={320}
               loading="lazy"
               decoding="async"
-              className={`h-full w-full object-cover ${unavailable ? 'grayscale' : ''}`}
+              className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+                unavailable ? 'grayscale' : ''
+              }`}
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-[#ECEFE9] p-4 text-center text-[#526058]">
-              <span className="line-clamp-2 text-xs font-semibold">{item.name}</span>
-            </div>
-          )}
-
-          {item.badge && !unavailable && (
-            <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[#18221D]/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#F7EEDF] backdrop-blur-sm">
-              {item.badge}
+            <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg-subtle)] p-4 text-center text-[var(--ink-secondary)]">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-8 w-8"
+              >
+                <path d="M3 11h18" />
+                <path d="M5 11a7 7 0 0 1 14 0" />
+                <path d="M4 15h16" />
+                <path d="M6 19h12" />
+              </svg>
+              <span className="mt-2 line-clamp-2 text-xs font-semibold text-[var(--ink-primary)]">
+                {item.name}
+              </span>
             </div>
           )}
 
           {unavailable && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#18221D]/82 px-2.5 py-1 text-center text-xs font-semibold text-white">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#201A16]/85 px-2.5 py-1.5 text-center text-xs font-semibold text-white">
               Habis
             </div>
           )}
-        </button>
+        </div>
 
-        {!unavailable && (
-          <div className="absolute right-2.5 bottom-2.5 z-10">
-            {needsModal ? (
-              <button
-                type="button"
-                onClick={() => onCustomize(item)}
-                aria-label={
-                  qty > 0
-                    ? `${qty} di keranjang, ubah opsi ${item.name}`
-                    : `Pilih opsi untuk ${item.name}`
-                }
-                className={`inline-flex h-10 items-center justify-center rounded-full shadow-[0_6px_16px_rgba(24,34,29,0.22)] transition-transform duration-150 active:scale-95 ${
-                  qty > 0
-                    ? 'gap-1 bg-[#1E4D3B] px-3 text-xs font-bold text-[#F7EEDF] ring-2 ring-white'
-                    : 'w-10 bg-[#1E4D3B] text-white ring-2 ring-white hover:bg-[#15392B]'
-                }`}
-              >
-                {qty > 0 ? (
-                  <>
-                    <span className="tabular-nums">{qty}</span>
-                    <span aria-hidden="true" className="text-sm leading-none">
-                      +
-                    </span>
-                  </>
-                ) : (
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                  >
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
-                )}
-              </button>
-            ) : qty === 0 ? (
-              <button
-                type="button"
-                onClick={() => onQuickAdd(item)}
-                aria-label={`Tambah ${item.name} ke keranjang`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#1E4D3B] text-white shadow-[0_6px_16px_rgba(24,34,29,0.22)] ring-2 ring-white transition-transform duration-150 hover:bg-[#15392B] active:scale-95"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-5 w-5"
-                >
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            ) : (
-              <div className="flex items-center gap-0.5 rounded-full bg-white p-0.5 shadow-[0_6px_16px_rgba(24,34,29,0.22)] ring-1 ring-[#18221D]/10">
-                <button
-                  type="button"
-                  onClick={() => onUpdateQty(simpleLineKey, qty - 1)}
-                  aria-label={`Kurangi jumlah ${item.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7F8F5] text-base font-bold text-[#18221D] transition-transform active:scale-90"
-                >
-                  −
-                </button>
-                <span
-                  aria-live="polite"
-                  className="min-w-[22px] text-center text-xs font-bold tabular-nums text-[#18221D]"
-                >
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onUpdateQty(simpleLineKey, qty + 1)}
-                  aria-label={`Tambah jumlah ${item.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1E4D3B] text-base font-bold text-white transition-transform hover:bg-[#15392B] active:scale-90"
-                >
-                  +
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+        <div className="flex flex-1 flex-col px-3 pt-3 pb-2">
+          {item.badge && !unavailable && (
+            <span className="mb-1.5 inline-flex w-fit max-w-full truncate rounded-full bg-[var(--brand-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-accent-ink)]">
+              {item.badge}
+            </span>
+          )}
 
-      <button
-        type="button"
-        disabled={unavailable}
-        onClick={() => onCustomize(item)}
-        className="mt-2.5 flex flex-1 flex-col text-left"
-      >
-        <h3 className="line-clamp-2 text-[14px] font-semibold leading-[1.32] tracking-[-0.01em] text-[#18221D]">
-          {item.name}
-        </h3>
-        <p className="mt-0.5 text-[14px] font-bold tabular-nums text-[#1E4D3B]">
-          {priceDisplay}
-        </p>
-        {metaHints.length > 0 && (
-          <p className="mt-0.5 truncate text-xs text-[#526058]">{metaHints.join(', ')}</p>
-        )}
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-[-0.01em] text-[var(--ink-primary)]">
+            {item.name}
+          </h3>
+
+          <p className="mt-1 text-[15px] font-bold tabular-nums tracking-[-0.015em] text-[var(--brand-primary)]">
+            {priceDisplay}
+          </p>
+
+          {metaHints.length > 0 && (
+            <p className="mt-0.5 truncate text-xs text-[var(--ink-secondary)]">
+              {metaHints.join(' · ')}
+            </p>
+          )}
+        </div>
       </button>
+
+      {/* Dedicated 44px bottom action bar: keeps food photography unobstructed */}
+      {!unavailable && (
+        <div className="px-3 pt-1 pb-3">
+          {needsModal ? (
+            <button
+              type="button"
+              onClick={() => onCustomize(item)}
+              aria-label={
+                qty > 0
+                  ? `${qty} di keranjang, ubah opsi ${item.name}`
+                  : `Pilih opsi untuk ${item.name}`
+              }
+              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors active:scale-[0.98] ${
+                qty > 0
+                  ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]'
+                  : 'bg-[var(--bg-subtle)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]'
+              }`}
+            >
+              {qty > 0 ? (
+                <>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1.5 text-xs font-extrabold tabular-nums text-[#201A16]">
+                    {qty}
+                  </span>
+                  <span>Ubah opsi</span>
+                </>
+              ) : (
+                <span>Pilih opsi</span>
+              )}
+            </button>
+          ) : qty === 0 ? (
+            <button
+              type="button"
+              onClick={() => onQuickAdd(item)}
+              aria-label={`Tambah ${item.name} ke keranjang`}
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3 text-xs font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98]"
+            >
+              <span aria-hidden="true" className="text-sm leading-none">
+                +
+              </span>
+              <span>Tambah</span>
+            </button>
+          ) : (
+            <div className="flex min-h-[44px] items-center justify-between rounded-xl bg-[var(--bg-subtle)] p-1 ring-1 ring-inset ring-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={() => onUpdateQty(simpleLineKey, qty - 1)}
+                aria-label={`Kurangi jumlah ${item.name}`}
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] active:scale-95"
+              >
+                −
+              </button>
+              <span
+                aria-live="polite"
+                className="min-w-[28px] text-center text-sm font-bold tabular-nums text-[var(--ink-primary)]"
+              >
+                {qty}
+              </span>
+              <button
+                type="button"
+                onClick={() => onUpdateQty(simpleLineKey, qty + 1)}
+                aria-label={`Tambah jumlah ${item.name}`}
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-95"
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </article>
   )
 }

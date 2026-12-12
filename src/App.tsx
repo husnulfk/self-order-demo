@@ -66,13 +66,13 @@ function FallbackRedirect() {
 
 function RouteFallback() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F8F5] p-4">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
       <div role="status" className="flex flex-col items-center gap-3 text-center">
         <span
           aria-hidden="true"
-          className="h-7 w-7 animate-spin rounded-full border-2 border-[#1E4D3B] border-t-transparent"
+          className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent"
         />
-        <span className="text-xs font-medium text-[#526058]">Memuat halaman...</span>
+        <span className="text-xs font-medium text-[var(--ink-secondary)]">Memuat halaman...</span>
       </div>
     </main>
   )

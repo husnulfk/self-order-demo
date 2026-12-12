@@ -17,7 +17,7 @@ import type {
   TableInfo,
 } from './types'
 
-const STORAGE_KEY = 'kopi_teduh_demo_db_v1'
+const STORAGE_KEY = 'kopi_teduh_demo_db_v2'
 
 export interface DemoDatabase {
   store: StoreInfo
@@ -36,11 +36,11 @@ export interface DemoDatabase {
 
 export const DEMO_STORE: StoreInfo = {
   name: 'Kopi Teduh',
-  tagline: 'Kedai Kopi & Roti Harian',
+  tagline: 'Kopi & Pastry',
   instagram: '@kopiteduh.id',
   whatsapp: '0812-8840-2190',
-  promo_title: 'Oat Milk & Extra Shot',
-  promo_subtitle: 'Tersedia untuk semua menu espresso dan matcha.',
+  promo_title: 'Opsi Oat Milk & Extra Shot',
+  promo_subtitle: 'Tersedia untuk menu kopi dan matcha.',
   tenant: {
     id: 1,
     slug: 'kopiteduh',
@@ -53,18 +53,17 @@ function makeSeedCategories(): MenuCategory[] {
     {
       id: 1,
       name: 'Signature',
-      subtitle: 'Racikan khas Kopi Teduh yang paling sering dipesan',
+      subtitle: 'Menu khas kedai',
       sort_order: 1,
       items: [
         {
           id: 101,
           category_id: 1,
           name: 'Es Kopi Susu Teduh',
-          description:
-            'Espresso house blend Arabika Gayo, susu segar dingin, dan gula aren organik racikan rumah.',
+          description: 'Espresso, susu segar, dan gula aren.',
           price: 24000,
           image_url: '/menu/kopi-susu-teduh.jpg',
-          badge: 'Favorit Meja',
+          badge: 'Favorit',
           sort_order: 1,
           allow_cheese_upgrade: true,
           cheese_upgrade_price: 6000,
@@ -79,11 +78,9 @@ function makeSeedCategories(): MenuCategory[] {
           id: 102,
           category_id: 1,
           name: 'Pandan Oat Latte',
-          description:
-            'Espresso lembut dipadukan sirup daun pandan asli dan oat milk creamy yang harum.',
+          description: 'Espresso, sirup pandan, dan oat milk.',
           price: 30000,
           image_url: '/menu/pandan-oat-latte.jpg',
-          badge: 'Racikan Baru',
           sort_order: 2,
           allow_cheese_upgrade: true,
           cheese_upgrade_price: 6000,
@@ -98,8 +95,7 @@ function makeSeedCategories(): MenuCategory[] {
           id: 103,
           category_id: 1,
           name: 'Butterscotch Sea Salt Latte',
-          description:
-            'Kopi susu dengan saus butterscotch karamel dan lapisan krim sea salt gurih di atasnya.',
+          description: 'Espresso, susu, saus butterscotch, dan krim sea salt.',
           price: 32000,
           image_url: '/menu/butterscotch-latte.jpg',
           sort_order: 3,
@@ -117,15 +113,14 @@ function makeSeedCategories(): MenuCategory[] {
     {
       id: 2,
       name: 'Espresso & Manual Brew',
-      subtitle: 'Biji sangrai medium dari roastery lokal tiap pekan',
+      subtitle: 'Kopi klasik dan seduh manual',
       sort_order: 2,
       items: [
         {
           id: 201,
           category_id: 2,
           name: 'Caffe Latte',
-          description:
-            'Double ristretto dengan microfoam susu segar yang halus dan seimbang.',
+          description: 'Double ristretto dan susu steamed.',
           price: 28000,
           image_url: '/menu/caffe-latte.jpg',
           sort_order: 1,
@@ -142,8 +137,7 @@ function makeSeedCategories(): MenuCategory[] {
           id: 202,
           category_id: 2,
           name: 'Americano',
-          description:
-            'Double shot espresso house blend Arabika Gayo & Flores dengan aftertaste cokelat bersih.',
+          description: 'Double shot espresso dan air mineral.',
           price: 22000,
           image_url: '/menu/americano.jpg',
           sort_order: 2,
@@ -157,11 +151,9 @@ function makeSeedCategories(): MenuCategory[] {
           id: 203,
           category_id: 2,
           name: 'V60 Single Origin',
-          description:
-            'Seduh manual Arabika Bali Kintamani washed, aroma jeruk manis dan teh hitam.',
+          description: 'Seduh manual biji Arabika Bali Kintamani.',
           price: 32000,
           image_url: '/menu/v60-single-origin.jpg',
-          badge: 'Pilihan Barista',
           sort_order: 3,
           is_available: true,
         },
@@ -170,18 +162,17 @@ function makeSeedCategories(): MenuCategory[] {
     {
       id: 3,
       name: 'Non-Kopi',
-      subtitle: 'Teh ceremonial, cokelat pekat, dan minuman segar',
+      subtitle: 'Matcha, cokelat, dan soda',
       sort_order: 3,
       items: [
         {
           id: 301,
           category_id: 3,
           name: 'Uji Matcha Latte',
-          description:
-            'Bubuk matcha grade ceremonial dari Uji, Jepang, dikocok segar bersama susu pilihan.',
+          description: 'Matcha Uji dan susu segar.',
           price: 30000,
           image_url: '/menu/uji-matcha-latte.jpg',
-          badge: 'Terlaris',
+          badge: 'Favorit',
           sort_order: 1,
           allow_cheese_upgrade: true,
           cheese_upgrade_price: 8000,
@@ -195,9 +186,8 @@ function makeSeedCategories(): MenuCategory[] {
         {
           id: 302,
           category_id: 3,
-          name: 'Dark Chocolate Belgia',
-          description:
-            'Cokelat hitam 70% pekat tanpa pemanis berlebih, lembut dan mengenyangkan.',
+          name: 'Dark Chocolate',
+          description: 'Cokelat hitam 70% dan susu.',
           price: 28000,
           image_url: '/menu/dark-chocolate.jpg',
           sort_order: 2,
@@ -213,9 +203,8 @@ function makeSeedCategories(): MenuCategory[] {
         {
           id: 303,
           category_id: 3,
-          name: 'Lychee Yuzu Sparkle',
-          description:
-            'Soda sitrus yuzu dingin dengan buah leci utuh dan daun mint segar.',
+          name: 'Lychee Yuzu Soda',
+          description: 'Soda, sirup yuzu, buah leci, dan daun mint.',
           price: 26000,
           image_url: '/menu/lychee-yuzu.jpg',
           sort_order: 3,
@@ -225,19 +214,17 @@ function makeSeedCategories(): MenuCategory[] {
     },
     {
       id: 4,
-      name: 'Pastry & Bakery',
-      subtitle: 'Dipanggang hangat setiap pagi di dapur kami',
+      name: 'Pastry',
+      subtitle: 'Roti dan kue pendamping kopi',
       sort_order: 4,
       items: [
         {
           id: 401,
           category_id: 4,
           name: 'Butter Croissant',
-          description:
-            'Pastry berlapis renyah dengan mentega Prancis, lembut di dalam dan harum saat dihangatkan.',
+          description: 'Croissant mentega, bisa minta dihangatkan.',
           price: 24000,
           image_url: '/menu/butter-croissant.jpg',
-          badge: 'Fresh Oven',
           sort_order: 1,
           is_available: true,
         },
@@ -245,8 +232,7 @@ function makeSeedCategories(): MenuCategory[] {
           id: 402,
           category_id: 4,
           name: 'Pain au Chocolat',
-          description:
-            'Adonan croissant renyah berisi dua batang dark chocolate yang meleleh hangat.',
+          description: 'Pastry isi dark chocolate.',
           price: 28000,
           image_url: '/menu/pain-au-chocolat.jpg',
           sort_order: 2,
@@ -255,9 +241,8 @@ function makeSeedCategories(): MenuCategory[] {
         {
           id: 403,
           category_id: 4,
-          name: 'Burnt Basque Cheesecake',
-          description:
-            'Cheesecake panggang suhu tinggi dengan bagian tengah creamy dan karamel tipis di permukaan.',
+          name: 'Basque Cheesecake',
+          description: 'Cheesecake panggang lembut, per slice.',
           price: 38000,
           image_url: '/menu/basque-cheesecake.jpg',
           badge: 'Favorit',

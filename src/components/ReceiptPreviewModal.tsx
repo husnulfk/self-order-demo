@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import { formatDateTime, formatRupiah } from '../lib/format'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import type { Order, ReceiptPaperWidth, StoreInfo } from '../lib/types'
 
 interface ReceiptPreviewModalProps {
@@ -23,14 +24,12 @@ export function ReceiptPreviewModal({
   onPrint,
   onClose,
 }: ReceiptPreviewModalProps) {
-  useEffect(() => {
-    if (!order) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [order, onClose])
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+
+  useDialogFocus(dialogRef, {
+    open: Boolean(order),
+    onClose,
+  })
 
   if (!order) return null
 
@@ -43,22 +42,24 @@ export function ReceiptPreviewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="receipt-preview-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#201A16]/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl ring-1 ring-black/10"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_20px_50px_rgba(32,26,22,0.22)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
           <div>
             <h2
               id="receipt-preview-title"
-              className="text-base font-semibold tracking-[-0.015em] text-[#1D1D1F]"
+              className="text-base font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
             >
               Pratinjau Struk Thermal
             </h2>
-            <p className="text-xs text-[#6E6E73]">
+            <p className="text-xs text-[var(--ink-secondary)]">
               {order.code} · Meja {order.table_number || order.table_id}
             </p>
           </div>
@@ -66,24 +67,26 @@ export function ReceiptPreviewModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pratinjau struk"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.08]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle-hover)]"
           >
             ✕
           </button>
         </div>
 
-        <div className="flex items-center justify-between border-b border-black/[0.06] bg-[#FAFAFC] px-5 py-2.5">
-          <span className="text-xs font-medium text-[#6E6E73]">Ukuran kertas thermal</span>
-          <div className="inline-flex rounded-full bg-black/[0.06] p-0.5 text-xs font-semibold">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-2.5">
+          <span className="text-xs font-medium text-[var(--ink-secondary)]">
+            Ukuran kertas thermal
+          </span>
+          <div className="inline-flex rounded-xl bg-[var(--bg-subtle)] p-1 text-xs font-semibold">
             {(['58mm', '80mm'] as const).map((size) => (
               <button
                 key={size}
                 type="button"
                 onClick={() => onPaperWidthChange(size)}
-                className={`rounded-full px-3 py-1 transition-colors ${
+                className={`min-h-[44px] rounded-lg px-3 transition-colors ${
                   paperWidth === size
-                    ? 'bg-white text-[#1D1D1F] shadow-xs'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)]'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {size}
@@ -92,7 +95,7 @@ export function ReceiptPreviewModal({
           </div>
         </div>
 
-        <div className="overflow-y-auto bg-[#ECECEF] p-5">
+        <div className="overflow-y-auto bg-[var(--bg-subtle)] p-5">
           <div
             className={`mx-auto rounded-sm bg-white px-4 py-5 font-mono text-black shadow-md ring-1 ring-black/10 ${
               is80 ? 'w-[302px] text-[12px]' : 'w-[224px] text-[10.5px]'
@@ -198,8 +201,8 @@ export function ReceiptPreviewModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-black/[0.06] px-5 py-3.5">
-          <div className="text-xs text-[#6E6E73]">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-3.5">
+          <div className="text-xs text-[var(--ink-secondary)]">
             {order.printed_at ? (
               <span>
                 Tercetak {order.print_count ?? 1}× · {formatDateTime(order.printed_at)}
@@ -212,7 +215,7 @@ export function ReceiptPreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5F5F7] px-4 text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.06]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle-hover)]"
             >
               Tutup
             </button>
@@ -220,9 +223,9 @@ export function ReceiptPreviewModal({
               type="button"
               disabled={isPrinting}
               onClick={() => onPrint(order)}
-              className="inline-flex min-h-[40px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs font-semibold text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
             >
-              {isPrinting ? 'Mencetak...' : alreadyPrinted ? 'Cetak Ulang' : 'Cetak Struk'}
+              {isPrinting ? 'Mencetak...' : alreadyPrinted ? 'Cetak ulang' : 'Cetak struk'}
             </button>
           </div>
         </div>

@@ -49,18 +49,10 @@ export function TableGate() {
 
   if (!isTokenFormatValid) {
     return (
-      <main
-        className={`flex min-h-screen items-center justify-center p-4 ${
-          isQonita ? 'bg-[#FBF6EE]' : 'bg-[#F5F5F7]'
-        }`}
-      >
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
         <ErrorState
-          title={isQonita ? 'QR Meja Tidak Valid' : 'QR meja tidak valid'}
-          message={
-            isQonita
-              ? 'Scan ulang QR di meja untuk membuka menu.'
-              : 'Pindai ulang kode QR yang tersedia di meja Anda untuk membuka menu.'
-          }
+          title="QR meja tidak valid"
+          message="Pindai ulang kode QR yang tersedia di meja Anda untuk membuka menu."
         />
       </main>
     )
@@ -68,25 +60,16 @@ export function TableGate() {
 
   if (isLoading) {
     return (
-      <main
-        className={`mx-auto min-h-screen max-w-lg px-4 py-6 ${
-          isQonita ? 'bg-[#FBF6EE]' : 'bg-[#F5F5F7]'
-        }`}
-      >
-        {isQonita ? (
-          <div className="mb-5 flex items-center gap-3">
-            <div className="h-11 w-11 animate-pulse rounded-full bg-[#EEDCC5]" />
-            <div className="space-y-2">
-              <div className="h-3.5 w-28 animate-pulse rounded bg-[#EEDCC5]" />
-              <div className="h-6 w-36 animate-pulse rounded-md bg-[#E4CCB0]" />
-            </div>
+      <main className="mx-auto min-h-screen max-w-lg bg-[var(--bg-canvas)] px-4 py-6">
+        <div className="mb-5 flex items-center gap-3">
+          {isQonita && (
+            <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--bg-subtle)]" />
+          )}
+          <div className="space-y-2">
+            <div className="h-3.5 w-28 animate-pulse rounded bg-[var(--bg-subtle)]" />
+            <div className="h-6 w-36 animate-pulse rounded-md bg-[var(--bg-subtle-hover)]" />
           </div>
-        ) : (
-          <div className="mb-5 space-y-2">
-            <div className="h-3.5 w-24 animate-pulse rounded bg-black/[0.06]" />
-            <div className="h-7 w-36 animate-pulse rounded-md bg-black/[0.08]" />
-          </div>
-        )}
+        </div>
         <MenuSkeleton />
       </main>
     )
@@ -96,27 +79,19 @@ export function TableGate() {
     const isTenantError =
       error instanceof ApiError && (error.status === 403 || error.status === 404)
     return (
-      <main
-        className={`flex min-h-screen items-center justify-center p-4 ${
-          isQonita ? 'bg-[#FBF6EE]' : 'bg-[#F5F5F7]'
-        }`}
-      >
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
         <ErrorState
           title={
             isTenantError && error.message.toLowerCase().includes('tenant')
               ? 'Restoran tidak tersedia'
-              : isQonita
-                ? 'Meja Belum Aktif'
-                : 'Meja tidak ditemukan'
+              : 'Meja belum aktif'
           }
           message={
             error instanceof Error
               ? error.message
-              : isQonita
-                ? 'Meja ini belum aktif. Scan ulang QR di meja atau tanya staf kasir.'
-                : 'Token meja tidak valid atau sedang nonaktif. Pindai ulang QR di meja Anda atau hubungi kasir.'
+              : 'Token meja tidak valid atau sedang nonaktif. Pindai ulang QR di meja Anda atau hubungi kasir.'
           }
-          actionLabel={isQonita ? 'Coba Lagi' : 'Coba lagi'}
+          actionLabel="Coba lagi"
           onAction={() => {
             void refetch()
           }}

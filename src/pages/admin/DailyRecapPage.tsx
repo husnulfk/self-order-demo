@@ -79,10 +79,10 @@ export function DailyRecapPage() {
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
             Rekap harian
           </h1>
-          <p className="mt-0.5 text-sm text-[#6E6E73]">
+          <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
             Ringkasan penjualan harian (WIB).
           </p>
         </div>
@@ -92,10 +92,10 @@ export function DailyRecapPage() {
             type="button"
             aria-pressed={date === todayDate}
             onClick={() => setDate(todayDate)}
-            className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-xs font-semibold transition-colors ${
               date === todayDate
-                ? 'bg-[#1D1D1F] text-white'
-                : 'bg-white text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]'
+                ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
+                : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
             Hari ini
@@ -104,10 +104,10 @@ export function DailyRecapPage() {
             type="button"
             aria-pressed={date === yesterdayDate}
             onClick={() => setDate(yesterdayDate)}
-            className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-xs font-semibold transition-colors ${
               date === yesterdayDate
-                ? 'bg-[#1D1D1F] text-white'
-                : 'bg-white text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]'
+                ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
+                : 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
             Kemarin
@@ -122,21 +122,21 @@ export function DailyRecapPage() {
             onChange={(e) => {
               if (e.target.value) setDate(e.target.value)
             }}
-            className="min-h-[44px] rounded-full bg-white px-4 text-sm text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] focus:ring-[#1D1D1F]"
+            className="min-h-[44px] rounded-xl bg-[var(--bg-surface)] px-4 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] focus:ring-[var(--focus-ring)]"
           />
           {data && (
             <>
               <button
                 type="button"
                 onClick={() => downloadRecapCsv(data)}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-white px-4 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
               >
                 Export CSV
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-sm font-medium text-white hover:bg-black/85"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-semibold text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]"
               >
                 Cetak rekap
               </button>
@@ -146,7 +146,7 @@ export function DailyRecapPage() {
       </div>
 
       {isLoading ? (
-        <p role="status" className="text-sm font-medium text-[#6E6E73]">
+        <p role="status" className="text-sm font-medium text-[var(--ink-secondary)]">
           Memuat rekapan harian...
         </p>
       ) : isError || !data ? (
@@ -161,19 +161,19 @@ export function DailyRecapPage() {
       ) : (
         <>
           {/* Report Metadata Strip */}
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-black/[0.06] bg-white px-5 py-3.5 text-xs text-[#6E6E73] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5 text-xs text-[var(--ink-secondary)]">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <span>
                 Tanggal laporan:{' '}
-                <strong className="font-semibold text-[#1D1D1F]">{data.date}</strong>
+                <strong className="font-semibold text-[var(--ink-primary)]">{data.date}</strong>
               </span>
               <span>
                 Zona waktu:{' '}
-                <strong className="font-semibold text-[#1D1D1F]">{data.timezone}</strong>
+                <strong className="font-semibold text-[var(--ink-primary)]">{data.timezone}</strong>
               </span>
               <span>
                 Operator:{' '}
-                <strong className="font-semibold text-[#1D1D1F]">
+                <strong className="font-semibold text-[var(--ink-primary)]">
                   {data.generated_by || '-'}
                 </strong>
               </span>
@@ -186,46 +186,46 @@ export function DailyRecapPage() {
 
           {/* Primary KPIs */}
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <p className="text-xs font-medium text-[#6E6E73]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Total penjualan
               </p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#1B6E3A]">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--status-success-ink)]">
                 {formatRupiah(data.summary.gross_sales)}
               </p>
-              <p className="mt-1 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 Bersih: {formatRupiah(data.summary.net_sales)}
               </p>
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <p className="text-xs font-medium text-[#6E6E73]">Transaksi dibayar</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--ink-secondary)]">Transaksi dibayar</p>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
                 {data.summary.paid_orders}
               </p>
-              <p className="mt-1 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 {data.summary.completed_orders} selesai · {data.summary.in_progress_orders} diproses
               </p>
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <p className="text-xs font-medium text-[#6E6E73]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Rata-rata transaksi
               </p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#6B3E26]">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--brand-accent-ink)]">
                 {formatRupiah(data.summary.average_order_value)}
               </p>
-              <p className="mt-1 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 Jam ramai: {data.summary.peak_hour}
               </p>
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <p className="text-xs font-medium text-[#6E6E73]">Total item terjual</p>
-              <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--ink-secondary)]">Total item terjual</p>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
                 {data.summary.total_items_sold}
               </p>
-              <p className="mt-1 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 Batal/kedaluwarsa: {data.summary.cancelled_or_expired_orders}
               </p>
             </div>
@@ -233,14 +233,14 @@ export function DailyRecapPage() {
 
           {/* Payment Tender & Void/Expired Summary */}
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Metode pembayaran
               </h2>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                    <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                       <th scope="col" className="py-2.5 pr-4">
                         Metode
                       </th>
@@ -252,16 +252,16 @@ export function DailyRecapPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.06]">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {data.payment_breakdown.map((p) => (
                       <tr key={p.method}>
-                        <td className="py-3 pr-4 font-medium text-[#1D1D1F]">
+                        <td className="py-3 pr-4 font-medium text-[var(--ink-primary)]">
                           {p.method}
                         </td>
-                        <td className="py-3 pr-4 text-right tabular-nums text-[#6E6E73]">
+                        <td className="py-3 pr-4 text-right tabular-nums text-[var(--ink-secondary)]">
                           {p.order_count}
                         </td>
-                        <td className="py-3 text-right font-semibold tabular-nums text-[#1D1D1F]">
+                        <td className="py-3 text-right font-semibold tabular-nums text-[var(--ink-primary)]">
                           {formatRupiah(p.total_amount)}
                         </td>
                       </tr>
@@ -271,26 +271,26 @@ export function DailyRecapPage() {
               </div>
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
-                Ringkasan operasional & pembatalan
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
+                Ringkasan operasional &amp; pembatalan
               </h2>
-              <dl className="mt-4 divide-y divide-black/[0.06] text-sm">
+              <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-sm">
                 <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-[#6E6E73]">Pesanan kedaluwarsa / dibatalkan</dt>
-                  <dd className="font-semibold tabular-nums text-[#B42318]">
+                  <dt className="text-[var(--ink-secondary)]">Pesanan kedaluwarsa / dibatalkan</dt>
+                  <dd className="font-semibold tabular-nums text-[var(--status-danger-ink)]">
                     {data.summary.cancelled_or_expired_orders} pesanan
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-[#6E6E73]">Nominal kedaluwarsa / dibatalkan</dt>
-                  <dd className="font-semibold tabular-nums text-[#B42318]">
+                  <dt className="text-[var(--ink-secondary)]">Nominal kedaluwarsa / dibatalkan</dt>
+                  <dd className="font-semibold tabular-nums text-[var(--status-danger-ink)]">
                     {formatRupiah(data.summary.lost_revenue)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-[#6E6E73]">Menunggu pembayaran</dt>
-                  <dd className="font-semibold tabular-nums text-[#1D1D1F]">
+                  <dt className="text-[var(--ink-secondary)]">Menunggu pembayaran</dt>
+                  <dd className="font-semibold tabular-nums text-[var(--ink-primary)]">
                     {data.summary.pending_payment_orders} pesanan
                   </dd>
                 </div>
@@ -300,8 +300,8 @@ export function DailyRecapPage() {
 
           {/* Category Breakdown & Hourly Distribution */}
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Penjualan per kategori
               </h2>
               {data.category_breakdown.length === 0 ? (
@@ -313,22 +313,22 @@ export function DailyRecapPage() {
                   {data.category_breakdown.map((cat) => (
                     <div key={cat.category_name} className="space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-sm">
-                        <span className="font-medium text-[#1D1D1F]">
+                        <span className="font-medium text-[var(--ink-primary)]">
                           {cat.category_name}{' '}
-                          <span className="text-xs font-normal text-[#6E6E73]">
+                          <span className="text-xs font-normal text-[var(--ink-secondary)]">
                             ({cat.qty_sold} item)
                           </span>
                         </span>
-                        <span className="font-semibold tabular-nums text-[#1D1D1F]">
+                        <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
                           {formatRupiah(cat.revenue)}{' '}
-                          <span className="text-xs font-normal text-[#6E6E73]">
+                          <span className="text-xs font-normal text-[var(--ink-secondary)]">
                             ({cat.percentage.toFixed(1)}%)
                           </span>
                         </span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-[#F5F5F7]">
+                      <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                         <div
-                          className="h-full rounded-full bg-[#6B3E26]"
+                          className="h-full rounded-full bg-[var(--brand-primary)]"
                           style={{ width: `${Math.min(100, Math.max(0, cat.percentage))}%` }}
                         />
                       </div>
@@ -338,8 +338,8 @@ export function DailyRecapPage() {
               )}
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Distribusi penjualan per jam
               </h2>
               {data.summary.paid_orders === 0 ? (
@@ -355,16 +355,16 @@ export function DailyRecapPage() {
                         : 0
                     return (
                       <div key={hb.hour} className="grid grid-cols-[52px_1fr_auto] items-center gap-3 text-xs">
-                        <span className="font-medium tabular-nums text-[#6E6E73]">
+                        <span className="font-medium tabular-nums text-[var(--ink-secondary)]">
                           {hb.label}
                         </span>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-[#F5F5F7]">
+                        <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                           <div
-                            className="h-full rounded-full bg-[#1B6E3A]"
+                            className="h-full rounded-full bg-[var(--status-success-ink)]"
                             style={{ width: `${widthPct}%` }}
                           />
                         </div>
-                        <span className="min-w-[120px] text-right font-medium tabular-nums text-[#1D1D1F]">
+                        <span className="min-w-[120px] text-right font-medium tabular-nums text-[var(--ink-primary)]">
                           {hb.order_count} trx · {formatRupiah(hb.revenue)}
                         </span>
                       </div>
@@ -377,8 +377,8 @@ export function DailyRecapPage() {
 
           {/* Product Mix (Item Breakdown) & Table Performance */}
           <section className="grid gap-4 lg:grid-cols-3">
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] lg:col-span-2">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-2">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Penjualan per menu
               </h2>
               {data.item_breakdown.length === 0 ? (
@@ -389,7 +389,7 @@ export function DailyRecapPage() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                      <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                         <th scope="col" className="py-2.5 pr-3">
                           #
                         </th>
@@ -407,22 +407,22 @@ export function DailyRecapPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/[0.06]">
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
                       {data.item_breakdown.map((item, idx) => (
                         <tr key={`${item.menu_item_id}-${item.name}`}>
-                          <td className="py-2.5 pr-3 text-xs tabular-nums text-[#6E6E73]">
+                          <td className="py-2.5 pr-3 text-xs tabular-nums text-[var(--ink-secondary)]">
                             {idx + 1}
                           </td>
-                          <td className="py-2.5 pr-4 font-medium text-[#1D1D1F]">
+                          <td className="py-2.5 pr-4 font-medium text-[var(--ink-primary)]">
                             {item.name}
                           </td>
-                          <td className="py-2.5 pr-4 text-xs text-[#6E6E73]">
+                          <td className="py-2.5 pr-4 text-xs text-[var(--ink-secondary)]">
                             {item.category_name}
                           </td>
-                          <td className="py-2.5 pr-4 text-right font-semibold tabular-nums text-[#1D1D1F]">
+                          <td className="py-2.5 pr-4 text-right font-semibold tabular-nums text-[var(--ink-primary)]">
                             {item.qty_sold}
                           </td>
-                          <td className="py-2.5 text-right font-semibold tabular-nums text-[#1D1D1F]">
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-[var(--ink-primary)]">
                             {formatRupiah(item.revenue)}
                           </td>
                         </tr>
@@ -433,8 +433,8 @@ export function DailyRecapPage() {
               )}
             </div>
 
-            <div className="rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Performa meja
               </h2>
               {data.table_breakdown.length === 0 ? (
@@ -445,7 +445,7 @@ export function DailyRecapPage() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-black/[0.08] text-xs font-medium text-[#6E6E73]">
+                      <tr className="border-b border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)]">
                         <th scope="col" className="py-2.5 pr-3">
                           Meja
                         </th>
@@ -457,16 +457,16 @@ export function DailyRecapPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/[0.06]">
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
                       {data.table_breakdown.map((tbl) => (
                         <tr key={tbl.table_number}>
-                          <td className="py-2.5 pr-3 font-medium text-[#1D1D1F]">
+                          <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">
                             Meja {tbl.table_number}
                           </td>
-                          <td className="py-2.5 pr-3 text-right tabular-nums text-[#6E6E73]">
+                          <td className="py-2.5 pr-3 text-right tabular-nums text-[var(--ink-secondary)]">
                             {tbl.order_count}
                           </td>
-                          <td className="py-2.5 text-right font-semibold tabular-nums text-[#1D1D1F]">
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-[var(--ink-primary)]">
                             {formatRupiah(tbl.revenue)}
                           </td>
                         </tr>

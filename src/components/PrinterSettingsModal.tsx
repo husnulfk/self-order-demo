@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   getAndroidPrinterStatus,
   openAndroidPrinterPicker,
@@ -7,6 +7,7 @@ import {
   printTestThermalReceipt,
   type PrinterPreferences,
 } from '../lib/receiptPrinter'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import type { PrintMode, ReceiptPaperWidth, StoreInfo } from '../lib/types'
 
 interface PrinterSettingsModalProps {
@@ -46,6 +47,7 @@ export function PrinterSettingsModal({
   onSave,
   onClose,
 }: PrinterSettingsModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const [printMode, setPrintMode] = useState<PrintMode>(prefs.printMode)
   const [paperWidth, setPaperWidth] = useState<ReceiptPaperWidth>(prefs.paperWidth)
   const [autoPrint, setAutoPrint] = useState(prefs.autoPrint)
@@ -55,14 +57,10 @@ export function PrinterSettingsModal({
     message: string
   } | null>(null)
 
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+  })
 
   if (!open) return null
 
@@ -108,22 +106,24 @@ export function PrinterSettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="printer-settings-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#201A16]/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl ring-1 ring-black/10"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_20px_50px_rgba(32,26,22,0.22)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
           <div>
             <h2
               id="printer-settings-title"
-              className="text-base font-semibold tracking-[-0.015em] text-[#1D1D1F]"
+              className="text-base font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
             >
               Pengaturan Printer
             </h2>
-            <p className="text-xs text-[#6E6E73]">
+            <p className="text-xs text-[var(--ink-secondary)]">
               Atur cara cetak struk dan ukuran kertas.
             </p>
           </div>
@@ -131,7 +131,7 @@ export function PrinterSettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pengaturan printer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.08]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle-hover)]"
           >
             ✕
           </button>
@@ -139,7 +139,7 @@ export function PrinterSettingsModal({
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-[#1D1D1F]">Mode Cetak</p>
+            <p className="text-xs font-bold text-[var(--ink-primary)]">Mode Cetak</p>
             <div className="space-y-2">
               {PRINT_MODES.map((m) => {
                 const selected = printMode === m.id
@@ -151,25 +151,27 @@ export function PrinterSettingsModal({
                       setPrintMode(m.id)
                       setFeedback(null)
                     }}
-                    className={`w-full rounded-2xl border p-3.5 text-left transition-colors ${
+                    className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                       selected
-                        ? 'border-[#1D1D1F] bg-[#FAFAFC] ring-1 ring-[#1D1D1F]'
-                        : 'border-black/[0.08] bg-white hover:bg-[#FAFAFC]'
+                        ? 'border-[var(--brand-primary)] bg-[var(--bg-canvas)] ring-1 ring-[var(--brand-primary)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#1D1D1F]">{m.title}</span>
+                      <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                        {m.title}
+                      </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           selected
-                            ? 'bg-[#1D1D1F] text-white'
-                            : 'bg-[#F5F5F7] text-[#6E6E73]'
+                            ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
+                            : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
                         }`}
                       >
                         {m.badge}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#6E6E73]">
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
                       {m.description}
                     </p>
                   </button>
@@ -179,13 +181,13 @@ export function PrinterSettingsModal({
           </div>
 
           {printMode === 'android_bridge' && (
-            <div className="rounded-2xl border border-black/[0.08] bg-[#FAFAFC] p-3.5">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-semibold text-[#1D1D1F]">
+                  <p className="text-xs font-bold text-[var(--ink-primary)]">
                     Status Printer
                   </p>
-                  <p className="text-xs text-[#6E6E73]">
+                  <p className="text-xs text-[var(--ink-secondary)]">
                     {bridgeStatus.available
                       ? bridgeStatus.printerName
                         ? `Terhubung: ${bridgeStatus.printerName}`
@@ -196,19 +198,19 @@ export function PrinterSettingsModal({
                   </p>
                 </div>
                 <span
-                  className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
                     bridgeStatus.available
                       ? bridgeStatus.connected === false
-                        ? 'bg-[#FEF4E6] text-[#8A4B08]'
-                        : 'bg-[#EAF7EE] text-[#1B6E3A]'
-                      : 'bg-[#F5F5F7] text-[#6E6E73]'
+                        ? 'bg-[var(--status-warning-bg)] text-[var(--status-warning-ink)]'
+                        : 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
+                      : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
                   }`}
                 >
                   {bridgeStatus.available
                     ? bridgeStatus.connected === false
-                      ? 'Belum Terhubung'
+                      ? 'Belum terhubung'
                       : 'Siap'
-                    : 'Tidak Aktif'}
+                    : 'Tidak aktif'}
                 </span>
               </div>
 
@@ -218,7 +220,7 @@ export function PrinterSettingsModal({
                   onClick={() => {
                     openAndroidPrinterPicker()
                   }}
-                  className="mt-3 inline-flex min-h-[36px] items-center rounded-full bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] ring-1 ring-inset ring-black/[0.1] hover:bg-black/[0.03]"
+                  className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
                 >
                   Pilih Printer Bluetooth
                 </button>
@@ -227,18 +229,18 @@ export function PrinterSettingsModal({
           )}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-black/[0.06] bg-[#FAFAFC] p-3">
-              <p className="text-xs font-semibold text-[#1D1D1F]">Ukuran Kertas</p>
-              <div className="mt-2 inline-flex w-full rounded-full bg-black/[0.06] p-1">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+              <p className="text-xs font-bold text-[var(--ink-primary)]">Ukuran Kertas</p>
+              <div className="mt-2 inline-flex w-full rounded-xl bg-[var(--bg-subtle)] p-1">
                 {(['58mm', '80mm'] as ReceiptPaperWidth[]).map((size) => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => setPaperWidth(size)}
-                    className={`min-h-[34px] flex-1 rounded-full text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] flex-1 rounded-lg text-xs font-semibold transition-colors ${
                       paperWidth === size
-                        ? 'bg-white text-[#1D1D1F] shadow-xs'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                        ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {size}
@@ -247,16 +249,16 @@ export function PrinterSettingsModal({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-black/[0.06] bg-[#FAFAFC] p-3">
-              <p className="text-xs font-semibold text-[#1D1D1F]">Cetak Otomatis</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+              <p className="text-xs font-bold text-[var(--ink-primary)]">Cetak Otomatis</p>
               <button
                 type="button"
                 aria-pressed={autoPrint}
                 onClick={() => setAutoPrint((v) => !v)}
-                className={`mt-2 inline-flex min-h-[36px] w-full items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                className={`mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl text-xs font-semibold transition-colors ${
                   autoPrint
-                    ? 'bg-[#EAF7EE] text-[#1B6E3A] ring-1 ring-inset ring-[#1B6E3A]/20'
-                    : 'bg-white text-[#6E6E73] ring-1 ring-inset ring-black/[0.08]'
+                    ? 'bg-[var(--status-success-bg)] text-[var(--status-success-ink)] ring-1 ring-inset ring-[var(--status-success-ink)]/25'
+                    : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]'
                 }`}
               >
                 {autoPrint ? 'Aktif' : 'Nonaktif'}
@@ -269,8 +271,8 @@ export function PrinterSettingsModal({
               role={feedback.kind === 'error' ? 'alert' : 'status'}
               className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
                 feedback.kind === 'error'
-                  ? 'border border-[#B42318]/20 bg-[#FEF0EE] text-[#B42318]'
-                  : 'border border-[#1B6E3A]/20 bg-[#EAF7EE] text-[#1B6E3A]'
+                  ? 'border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]'
+                  : 'border border-[var(--status-success-ink)]/25 bg-[var(--status-success-bg)] text-[var(--status-success-ink)]'
               }`}
             >
               {feedback.message}
@@ -278,29 +280,29 @@ export function PrinterSettingsModal({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-5 py-3.5">
           <button
             type="button"
             disabled={isTesting}
             onClick={() => {
               void handleTestPrint()
             }}
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[#F4ECE6] px-4 text-xs font-semibold text-[#6B3E26] hover:bg-[#EADBD0] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-accent-soft)] px-4 text-xs font-semibold text-[var(--brand-accent-ink)] hover:opacity-90 disabled:opacity-50"
           >
-            {isTesting ? 'Mengirim...' : 'Tes Cetak'}
+            {isTesting ? 'Mengirim...' : 'Tes cetak'}
           </button>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5F5F7] px-4 text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.06]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-subtle)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle-hover)]"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex min-h-[40px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black/85"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs font-semibold text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]"
             >
               Simpan
             </button>

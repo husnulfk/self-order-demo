@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
+import { useDialogFocus } from '../lib/useDialogFocus'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -23,22 +24,19 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isPending) {
-        onCancel()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, isPending, onCancel])
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+
+  useDialogFocus(dialogRef, {
+    open,
+    onClose: onCancel,
+    disabled: isPending,
+  })
 
   if (!open) return null
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#201A16]/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -48,12 +46,14 @@ export function ConfirmDialog({
       }}
     >
       <div
-        className="w-full max-w-sm rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_12px_40px_rgba(0,0,0,0.16)]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[0_16px_40px_rgba(32,26,22,0.2)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div
           aria-hidden="true"
-          className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#FEF0EE] text-[#B42318]"
+          className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)]"
         >
           <svg
             viewBox="0 0 24 24"
@@ -74,13 +74,13 @@ export function ConfirmDialog({
 
         <h2
           id="confirm-dialog-title"
-          className="text-lg font-semibold tracking-[-0.015em] text-[#1D1D1F]"
+          className="text-lg font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
         >
           {title}
         </h2>
         <p
           id="confirm-dialog-desc"
-          className="mt-1.5 text-sm leading-relaxed text-[#6E6E73]"
+          className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]"
         >
           {description}
         </p>
@@ -88,7 +88,7 @@ export function ConfirmDialog({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-[#B42318]/20 bg-[#FEF0EE] px-3.5 py-2.5 text-xs font-medium text-[#B42318]"
+            className="mt-4 rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-danger-ink)]"
           >
             {errorMessage}
           </div>
@@ -99,7 +99,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isPending}
             onClick={onCancel}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#F5F5F7] px-5 text-sm font-medium text-[#1D1D1F] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-black/[0.06] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-5 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -107,7 +107,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isPending}
             onClick={onConfirm}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#B42318] px-5 text-sm font-medium text-white transition-transform hover:bg-[#9A1D13] active:scale-[0.98] disabled:bg-[#B42318]/50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--status-danger-ink)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--status-danger-hover)] active:scale-[0.98] disabled:opacity-50"
           >
             {isPending ? 'Menghapus...' : confirmLabel}
           </button>

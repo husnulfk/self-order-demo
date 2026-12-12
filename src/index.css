@@ -1,44 +1,105 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Plus Jakarta Fallback";
+  src: local("Segoe UI"), local("Roboto"), local("Arial");
+  size-adjust: 102%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   :root {
-    --bg-porcelain: #f7f8f5;
-    --surface-pure: #ffffff;
-    --ink-roast: #18221d;
-    --ink-muted: #526058;
-    --accent-forest: #1e4d3b;
-    --accent-forest-deep: #15392b;
-    --accent-amber: #c87d28;
-    --accent-amber-soft: #f7eedf;
-    --hairline: rgba(24, 34, 29, 0.09);
+    --bg-canvas: #f4f4f2;
+    --bg-surface: #ffffff;
+    --bg-subtle: #eaeae6;
+    --bg-subtle-hover: #dfdfda;
+    --ink-primary: #1b1a18;
+    --ink-secondary: #5a5854;
+    --brand-primary: #23201d;
+    --brand-primary-hover: #141210;
+    --brand-on-primary: #ffffff;
+    --brand-accent: #5c4332;
+    --brand-accent-ink: #4a3527;
+    --brand-accent-soft: #efece8;
+    --brand-deep: #23201d;
+    --border-subtle: rgba(27, 26, 24, 0.1);
+    --border-strong: rgba(27, 26, 24, 0.18);
+    --focus-ring: #5c4332;
+    --status-success-bg: #eaf7ee;
+    --status-success-ink: #1b6e3a;
+    --status-warning-bg: #fef4e6;
+    --status-warning-ink: #8a4b08;
+    --status-danger-bg: #fef0ee;
+    --status-danger-ink: #b42318;
+    --status-danger-hover: #9a1d13;
+  }
+
+  :root[data-tenant="qonita"] {
+    --bg-canvas: #fbf6ee;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f3e8d8;
+    --bg-subtle-hover: #ead9c1;
+    --ink-primary: #24120e;
+    --ink-secondary: #5e443b;
+    --brand-primary: #8b1a14;
+    --brand-primary-hover: #6f130e;
+    --brand-on-primary: #ffffff;
+    --brand-accent: #f8c957;
+    --brand-accent-ink: #784312;
+    --brand-accent-soft: #fff3cf;
+    --brand-deep: #7c1410;
+    --border-subtle: rgba(139, 26, 20, 0.12);
+    --border-strong: rgba(139, 26, 20, 0.22);
+    --focus-ring: #8b1a14;
   }
 
   html {
-    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Plus Jakarta Sans", "Plus Jakarta Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    color: var(--ink-roast);
-    background-color: var(--bg-porcelain);
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
   }
 
-  h1,
-  h2,
-  .font-display {
-    font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
   }
 
+  ::selection {
+    background-color: var(--brand-primary);
+    color: var(--brand-on-primary);
+  }
+
+  html[data-tenant="qonita"] ::selection {
+    background-color: var(--brand-primary);
+    color: var(--brand-accent);
+  }
+
+  a[href],
   button,
-  [role="button"] {
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  [role="button"],
+  [role="tab"],
+  [role="switch"] {
     cursor: pointer;
   }
 
   button:disabled,
+  select:disabled,
+  input:disabled,
   [role="button"][aria-disabled="true"] {
     cursor: not-allowed;
   }
 
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent-forest);
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -50,13 +111,58 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .animate-pulse {
+      animation: none !important;
+    }
+
+    .animate-spin {
+      animation-duration: 1.8s !important;
     }
   }
 }
 
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 0.75rem;
+  background-color: var(--brand-primary);
+  color: var(--brand-on-primary);
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.font-qonita-brush {
+  font-family: "Caveat", cursive;
+}
+
+.qonita-brush-ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 1.15rem 0.22rem;
+  background-color: #f8c957;
+  color: #24120e;
+  border-radius: 8px 12px 10px 8px / 12px 8px 14px 8px;
+  box-shadow: 0 2px 0 rgba(120, 67, 18, 0.22);
+  transform: rotate(-0.6deg);
+}
+
+/* Hide scrollbars cleanly for horizontal category strips */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
