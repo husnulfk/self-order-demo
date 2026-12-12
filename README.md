@@ -1,4 +1,4 @@
-# Kopi Teduh — Cafe Self-Order Demo
+# Cafe Self-Order Demo
 
 Frontend-only demo of a table-based QR self-ordering app and staff dashboard for a coffee shop. All menu items, orders, tables, and daily reports are stored in `localStorage`, so it runs without a backend server.
 
