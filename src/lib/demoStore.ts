@@ -249,6 +249,17 @@ function makeSeedCategories(): MenuCategory[] {
           sort_order: 3,
           is_available: true,
         },
+        {
+          id: 501,
+          category_id: 5,
+          name: 'Nasi Goreng Komplit',
+          description: 'Berisi sosis, bakso, dan memakai telur',
+          price: 30000,
+          image_url: '/menu/nasi-goreng-komplit.jpg',
+          badge: 'favorit',
+          sort_order: 1,
+          is_available: true,
+        },  
       ],
     },
   ]
