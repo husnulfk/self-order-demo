@@ -1,12 +1,12 @@
 {
-  "name": "Self-Order Cafe",
-  "short_name": "Self-Order",
-  "description": "Pemesanan cafe dari meja dan papan pesanan kasir & admin",
+  "name": "Kopi Teduh",
+  "short_name": "Kopi Teduh",
+  "description": "Demo pemesanan kafe dari meja dan papan pesanan kasir & dapur",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F5F5F7",
-  "theme_color": "#1D1D1F",
+  "background_color": "#F4F4F2",
+  "theme_color": "#23201D",
   "icons": [
     {
       "src": "/icon-192.png",

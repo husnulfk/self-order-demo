@@ -60,8 +60,12 @@ function AdminIndexRedirect() {
   return <Navigate to={buildTenantPath('/admin/orders')} replace />
 }
 
+function DemoHomeRedirect() {
+  return <Navigate to={buildTenantPath('/t/teduh-meja-01')} replace />
+}
+
 function FallbackRedirect() {
-  return <Navigate to={buildTenantPath('/')} replace />
+  return <Navigate to={buildTenantPath('/t/teduh-meja-01')} replace />
 }
 
 function RouteFallback() {
@@ -99,7 +103,8 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<DemoHomeRedirect />} />
+          <Route path="/scan" element={<HomePage />} />
           <Route path="/t/:token" element={<TableGate />}>
             <Route index element={<MenuPage />} />
           </Route>

@@ -174,16 +174,6 @@ function OrderCard({
                 {formatRupiah(item.price * item.qty)}
               </span>
             </div>
-            {item.variant_name && (
-              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                Varian: {item.variant_name}
-              </p>
-            )}
-            {item.addons_summary && (
-              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                + {item.addons_summary}
-              </p>
-            )}
             {item.note && (
               <p className="mt-1 break-words rounded-lg bg-[var(--status-warning-bg)] px-2.5 py-1 text-xs font-medium text-[var(--status-warning-ink)]">
                 Catatan: {item.note}
@@ -519,6 +509,7 @@ export function OrderBoardPage() {
     onSuccess: () => {
       setBoardFeedback(null)
       void qc.invalidateQueries({ queryKey: ['admin-orders', tenantSlug] })
+      void qc.invalidateQueries({ queryKey: ['demo-paid-count'] })
     },
     onError: (err) => {
       setBoardFeedback({

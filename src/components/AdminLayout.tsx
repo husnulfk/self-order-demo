@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { DemoModeBar } from './DemoModeBar'
 import { resetAllDemoData } from '../lib/api'
 import { useAuth } from '../lib/authContext'
 import {
@@ -177,7 +178,9 @@ export function AdminLayout() {
   const visibleNavItems = NAV_ITEMS.filter((item) => item.roles.includes(activeRole))
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] lg:flex">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <DemoModeBar />
+      <div className="min-h-[calc(100vh-52px)] lg:flex">
       <a href="#admin-main" className="skip-link">
         Lewati ke konten utama
       </a>
@@ -454,6 +457,14 @@ export function AdminLayout() {
 
               <button
                 type="button"
+                onClick={handleResetDemo}
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+              >
+                Reset
+              </button>
+
+              <button
+                type="button"
                 onClick={handleLogout}
                 className={
                   isQonita
@@ -516,6 +527,7 @@ export function AdminLayout() {
         <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
+      </div>
       </div>
     </div>
   )

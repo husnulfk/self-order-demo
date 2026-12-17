@@ -6,12 +6,8 @@ import {
 } from './api'
 
 export function isPushSupported(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    'PushManager' in window &&
-    'Notification' in window
-  )
+  // shortcut: web push disabled in client-only demo (no /sw.js or VAPID server); restore when backend push is wired.
+  return false
 }
 
 export function getNotificationPermission(): NotificationPermission | 'unsupported' {

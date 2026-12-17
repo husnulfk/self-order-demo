@@ -337,7 +337,7 @@ function makeSeedOrders(): Order[] {
         {
           id: 9005,
           menu_item_id: 403,
-          name: 'Burnt Basque Cheesecake',
+          name: 'Basque Cheesecake',
           price: 38000,
           qty: 1,
         },
@@ -366,7 +366,7 @@ function makeSeedOrders(): Order[] {
         {
           id: 9007,
           menu_item_id: 403,
-          name: 'Burnt Basque Cheesecake',
+          name: 'Basque Cheesecake',
           price: 38000,
           qty: 1,
         },
@@ -435,7 +435,7 @@ function makeSeedOrders(): Order[] {
         {
           id: 9012,
           menu_item_id: 303,
-          name: 'Lychee Yuzu Sparkle',
+          name: 'Lychee Yuzu Soda',
           price: 26000,
           qty: 1,
         },

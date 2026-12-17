@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { DemoModeBar } from '../../components/DemoModeBar'
 import { OrderStatusStepper } from '../../components/OrderStatusStepper'
 import { ErrorState } from '../../components/StateFeedback'
-import { advanceDemoOrderStatus, ApiError, getOrderByCode } from '../../lib/api'
+import { advanceDemoOrderStatus, ApiError, getOrderByCode, loginAdmin } from '../../lib/api'
+import { useAuth } from '../../lib/authContext'
 import { formatRupiah, ORDER_STATUS_DESCRIPTIONS } from '../../lib/format'
 import {
   enableCustomerOrderNotifications,
@@ -20,6 +22,8 @@ export function OrderStatusPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { isAuthenticated, login } = useAuth()
+  const [openingCashier, setOpeningCashier] = useState(false)
   const tableToken = searchParams.get('t') || ''
   const tenantSlug = getActiveTenantSlug()
   const isQonita = isQonitaTenant(tenantSlug)
@@ -119,8 +123,28 @@ export function OrderStatusPage() {
     onSuccess: (updated) => {
       queryClient.setQueryData(['public-order', tenantSlug, code, tableToken], updated)
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
+      void queryClient.invalidateQueries({ queryKey: ['demo-paid-count'] })
     },
   })
+
+  const handleOpenCashierBoard = async () => {
+    if (openingCashier) return
+    setOpeningCashier(true)
+    try {
+      if (!isAuthenticated) {
+        const res = await loginAdmin({ username: 'owner', password: 'demo123' })
+        login(res.token, {
+          username: res.username ?? 'owner',
+          role: res.role ?? 'owner',
+          tenant_id: res.tenant_id,
+          tenant_slug: res.tenant_slug ?? tenantSlug,
+        })
+      }
+      navigate(buildTenantPath('/admin/orders'))
+    } finally {
+      setOpeningCashier(false)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -168,7 +192,9 @@ export function OrderStatusPage() {
     order.status === 'cancelled'
 
   return (
-    <main className="mx-auto min-h-screen max-w-lg space-y-5 bg-[var(--bg-canvas)] px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <DemoModeBar />
+      <main className="mx-auto max-w-lg space-y-5 px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
       {isQonita ? (
         <header className="rounded-2xl bg-[#8B1A14] px-5 py-6 text-center text-white">
           <div className="mx-auto mb-2 flex items-center justify-center gap-2">
@@ -295,21 +321,36 @@ export function OrderStatusPage() {
           )}
 
         {(order.status === 'paid' || order.status === 'preparing' || order.status === 'ready') && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={advanceMutation.isPending}
-              onClick={() => advanceMutation.mutate()}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
-            >
-              {advanceMutation.isPending ? 'Memperbarui...' : 'Lanjutkan status'}
-            </button>
-            <Link
-              to="/admin/login"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-4 text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]"
-            >
-              Kasir
-            </Link>
+          <div className="mt-5 space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
+            <p className="text-xs font-semibold text-[var(--ink-secondary)]">
+              Kontrol Demo (simulasi dapur &amp; kasir)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={advanceMutation.isPending}
+                onClick={() => advanceMutation.mutate()}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[var(--brand-primary)] px-4 text-xs font-semibold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
+              >
+                {advanceMutation.isPending
+                  ? 'Memperbarui...'
+                  : order.status === 'paid'
+                    ? 'Proses di dapur'
+                    : order.status === 'preparing'
+                      ? 'Tandai siap disajikan'
+                      : 'Selesaikan pesanan'}
+              </button>
+              <button
+                type="button"
+                disabled={openingCashier}
+                onClick={() => {
+                  void handleOpenCashierBoard()
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
+              >
+                {openingCashier ? 'Membuka...' : 'Lihat di Kasir'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -373,6 +414,7 @@ export function OrderStatusPage() {
           </span>
         </div>
       </section>
-    </main>
+      </main>
+    </div>
   )
 }

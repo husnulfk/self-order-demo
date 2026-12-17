@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { DemoModeBar } from '../../components/DemoModeBar'
 import { ErrorState } from '../../components/StateFeedback'
 import { getOrderByCode, simulateDemoPayment } from '../../lib/api'
 import { formatRupiah, ORDER_STATUS_LABELS } from '../../lib/format'
@@ -36,7 +37,6 @@ export function PaymentPage() {
   const {
     data: order,
     isLoading,
-    isFetching,
     isError,
     error,
     refetch,
@@ -129,6 +129,7 @@ export function PaymentPage() {
     onSuccess: (updated) => {
       queryClient.setQueryData(['public-order', tenantSlug, code, tableToken], updated)
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
+      void queryClient.invalidateQueries({ queryKey: ['demo-paid-count'] })
       navigate(statusUrl, { replace: true })
     },
   })
@@ -163,7 +164,9 @@ export function PaymentPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-between bg-[var(--bg-canvas)] px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <DemoModeBar />
+      <main className="mx-auto flex min-h-[calc(100vh-52px)] max-w-lg flex-col justify-between px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="space-y-5">
         {isQonita ? (
           <header className="rounded-2xl bg-[#8B1A14] px-5 py-6 text-center text-white">
@@ -325,7 +328,7 @@ export function PaymentPage() {
         {!isExpired && (
           <button
             type="button"
-            disabled={simulatePayMutation.isPending || isFetching}
+            disabled={simulatePayMutation.isPending}
             onClick={() => simulatePayMutation.mutate()}
             className="inline-flex min-h-[50px] w-full items-center justify-center rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.985] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
           >
@@ -349,6 +352,7 @@ export function PaymentPage() {
           )}
         </div>
       </footer>
-    </main>
+      </main>
+    </div>
   )
 }
