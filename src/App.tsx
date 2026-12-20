@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { RequireAdmin } from './components/RequireAdmin'
@@ -100,23 +101,25 @@ function adminChildRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route path="/" element={<DemoHomeRedirect />} />
-          <Route path="/scan" element={<HomePage />} />
-          <Route path="/t/:token" element={<TableGate />}>
-            <Route index element={<MenuPage />} />
-          </Route>
-          <Route path="/orders/:code/payment" element={<PaymentPage />} />
-          <Route path="/orders/:code" element={<OrderStatusPage />} />
-          <Route path="/admin/login" element={<LoginPage />} />
-          <Route path="/admin" element={<AdminLayout />}>
-            {adminChildRoutes()}
-          </Route>
-          <Route path="*" element={<FallbackRedirect />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<DemoHomeRedirect />} />
+            <Route path="/scan" element={<HomePage />} />
+            <Route path="/t/:token" element={<TableGate />}>
+              <Route index element={<MenuPage />} />
+            </Route>
+            <Route path="/orders/:code/payment" element={<PaymentPage />} />
+            <Route path="/orders/:code" element={<OrderStatusPage />} />
+            <Route path="/admin/login" element={<LoginPage />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              {adminChildRoutes()}
+            </Route>
+            <Route path="*" element={<FallbackRedirect />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </MotionConfig>
   )
 }

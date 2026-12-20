@@ -118,6 +118,7 @@ interface CartContextValue {
   updateQty: (lineKey: string, qty: number) => void
   updateNote: (lineKey: string, note: string) => void
   removeItem: (lineKey: string) => void
+  restoreItem: (entry: CartItem, index?: number) => void
   clearCart: () => void
   getItemQty: (menuItemId: number) => number
   getSimpleLineKey: (menuItemId: number) => string
@@ -212,6 +213,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((item) => item.lineKey !== lineKey))
   }, [])
 
+  const restoreItem = useCallback((entry: CartItem, index?: number) => {
+    setItems((prev) => {
+      const existing = prev.find((item) => item.lineKey === entry.lineKey)
+      if (existing) {
+        return prev.map((item) =>
+          item.lineKey === entry.lineKey
+            ? {
+                ...item,
+                qty: Math.min(99, item.qty + entry.qty),
+                note: entry.note || item.note,
+              }
+            : item,
+        )
+      }
+      const next = [...prev]
+      const insertAt =
+        typeof index === 'number' && index >= 0 ? Math.min(index, next.length) : next.length
+      next.splice(insertAt, 0, entry)
+      return next
+    })
+  }, [])
+
   const clearCart = useCallback(() => {
     setItems([])
   }, [])
@@ -249,6 +272,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQty,
       updateNote,
       removeItem,
+      restoreItem,
       clearCart,
       getItemQty,
       getSimpleLineKey,
@@ -262,6 +286,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQty,
       updateNote,
       removeItem,
+      restoreItem,
       clearCart,
       getItemQty,
       getSimpleLineKey,

@@ -1,7 +1,9 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { resolveAssetUrl } from '../lib/api'
 import { formatRupiah } from '../lib/format'
 import { isQonitaTenant } from '../lib/tenant'
 import type { MenuItem } from '../lib/types'
+import { AnimatedNumber } from './ui/AnimatedNumber'
 
 interface MenuCardProps {
   item: MenuItem
@@ -116,7 +118,7 @@ export function MenuCard({
 
           {metaHints.length > 0 && (
             <p className="mt-0.5 truncate text-xs text-[var(--ink-secondary)]">
-              {metaHints.join(' · ')}
+              {metaHints.join(', ')}
             </p>
           )}
         </div>
@@ -124,7 +126,7 @@ export function MenuCard({
 
       {/* Dedicated 44px bottom action bar: keeps food photography unobstructed */}
       {!unavailable && (
-        <div className="px-3 pt-1 pb-3">
+        <div className="px-2.5 pt-1 pb-3 sm:px-3">
           {needsModal ? (
             <button
               type="button"
@@ -134,7 +136,7 @@ export function MenuCard({
                   ? `${qty} di keranjang, ubah opsi ${item.name}`
                   : `Pilih opsi untuk ${item.name}`
               }
-              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors active:scale-[0.98] ${
+              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97] ${
                 qty > 0
                   ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)]'
                   : 'bg-[var(--bg-subtle)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]'
@@ -143,7 +145,7 @@ export function MenuCard({
               {qty > 0 ? (
                 <>
                   <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1.5 text-xs font-extrabold tabular-nums text-[#201A16]">
-                    {qty}
+                    <AnimatedNumber value={qty} />
                   </span>
                   <span>Ubah opsi</span>
                 </>
@@ -151,42 +153,60 @@ export function MenuCard({
                 <span>Pilih opsi</span>
               )}
             </button>
-          ) : qty === 0 ? (
-            <button
-              type="button"
-              onClick={() => onQuickAdd(item)}
-              aria-label={`Tambah ${item.name} ke keranjang`}
-              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3 text-xs font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.98]"
-            >
-              <span aria-hidden="true" className="text-sm leading-none">
-                +
-              </span>
-              <span>Tambah</span>
-            </button>
           ) : (
-            <div className="flex min-h-[44px] items-center justify-between rounded-xl bg-[var(--bg-subtle)] p-1 ring-1 ring-inset ring-[var(--border-subtle)]">
-              <button
-                type="button"
-                onClick={() => onUpdateQty(simpleLineKey, qty - 1)}
-                aria-label={`Kurangi jumlah ${item.name}`}
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] active:scale-95"
-              >
-                −
-              </button>
-              <span
-                aria-live="polite"
-                className="min-w-[28px] text-center text-sm font-bold tabular-nums text-[var(--ink-primary)]"
-              >
-                {qty}
-              </span>
-              <button
-                type="button"
-                onClick={() => onUpdateQty(simpleLineKey, qty + 1)}
-                aria-label={`Tambah jumlah ${item.name}`}
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-95"
-              >
-                +
-              </button>
+            <div className="relative min-h-[44px]">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {qty === 0 ? (
+                  <motion.button
+                    key="quick-add"
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+                    onClick={() => onQuickAdd(item)}
+                    aria-label={`Tambah ${item.name} ke keranjang`}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3 text-xs font-bold text-[var(--brand-on-primary)] transition-[transform,background-color] duration-100 ease-out hover:bg-[var(--brand-primary-hover)] active:scale-[0.97]"
+                  >
+                    <span aria-hidden="true" className="text-sm leading-none">
+                      +
+                    </span>
+                    <span>Tambah</span>
+                  </motion.button>
+                ) : (
+                  <motion.div
+                    key="qty-stepper"
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+                    className="flex min-h-[44px] items-center justify-between rounded-xl bg-[var(--bg-subtle)] p-0.5 ring-1 ring-inset ring-[var(--border-subtle)]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQty(simpleLineKey, qty - 1)}
+                      aria-label={`Kurangi jumlah ${item.name}`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-[transform,background-color] duration-100 ease-out hover:bg-[var(--bg-subtle-hover)] active:scale-95"
+                    >
+                      −
+                    </button>
+                    <span
+                      aria-live="polite"
+                      className="min-w-[20px] flex-1 text-center text-sm font-bold text-[var(--ink-primary)]"
+                    >
+                      <AnimatedNumber value={qty} />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQty(simpleLineKey, qty + 1)}
+                      aria-label={`Tambah jumlah ${item.name}`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-[transform,background-color] duration-100 ease-out hover:bg-[var(--brand-primary-hover)] active:scale-95"
+                    >
+                      +
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>

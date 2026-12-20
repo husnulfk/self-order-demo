@@ -1,9 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { BklitBarChart } from '../../components/charts/BklitBarChart'
+import { BklitHorizontalBarChart } from '../../components/charts/BklitHorizontalBarChart'
 import { EmptyState, ErrorState } from '../../components/StateFeedback'
 import { getDailyRecap } from '../../lib/api'
 import { formatDateTime, formatRupiah, getTodayDateInput } from '../../lib/format'
 import type { DailyRecapResponse } from '../../lib/types'
+
+function formatCompactRupiah(amount: number): string {
+  if (amount <= 0) return '0'
+  if (amount >= 1_000_000) {
+    const jt = amount / 1_000_000
+    return `${jt % 1 === 0 ? jt.toFixed(0) : jt.toFixed(1)}jt`
+  }
+  if (amount >= 1_000) {
+    return `${Math.round(amount / 1_000)}rb`
+  }
+  return String(amount)
+}
 
 function csvEscape(val: string | number): string {
   const s = String(val)
@@ -65,14 +79,30 @@ export function DailyRecapPage() {
     queryFn: () => getDailyRecap(date),
   })
 
-  const maxHourlyRevenue = Math.max(
-    1,
-    ...(data?.hourly_breakdown ?? []).map((h) => h.revenue),
-  )
-
   const visibleHours = (data?.hourly_breakdown ?? []).filter(
     (h) => (h.hour >= 8 && h.hour <= 22) || h.order_count > 0,
   )
+
+  const maxHourlyRevenue = Math.max(
+    0,
+    ...visibleHours.map((h) => h.revenue),
+  )
+
+  const hourlyChartData = visibleHours.map((hb) => ({
+    key: String(hb.hour),
+    label: hb.label,
+    value: hb.revenue,
+    secondaryLabel: `${hb.order_count} transaksi`,
+    isHighlighted: maxHourlyRevenue > 0 && hb.revenue === maxHourlyRevenue,
+  }))
+
+  const categoryChartData = (data?.category_breakdown ?? []).map((cat) => ({
+    key: cat.category_name,
+    label: cat.category_name,
+    sublabel: `${cat.qty_sold} item`,
+    value: cat.revenue,
+    percentage: cat.percentage,
+  }))
 
   return (
     <div className="space-y-6">
@@ -146,9 +176,23 @@ export function DailyRecapPage() {
       </div>
 
       {isLoading ? (
-        <p role="status" className="text-sm font-medium text-[var(--ink-secondary)]">
-          Memuat rekapan harian...
-        </p>
+        <div role="status" aria-busy="true" className="space-y-5">
+          <div className="h-5 w-72 animate-pulse rounded bg-[var(--bg-subtle)]" />
+          <div className="grid gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((slot) => (
+              <div key={slot} className="space-y-2">
+                <div className="h-3.5 w-24 animate-pulse rounded bg-[var(--bg-subtle)]" />
+                <div className="h-7 w-32 animate-pulse rounded-md bg-[var(--bg-subtle-hover)]" />
+                <div className="h-3 w-28 animate-pulse rounded bg-[var(--bg-subtle)]" />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="h-64 animate-pulse rounded-2xl bg-[var(--bg-subtle)]" />
+            <div className="h-64 animate-pulse rounded-2xl bg-[var(--bg-subtle)]" />
+          </div>
+          <span className="sr-only">Memuat rekapan harian...</span>
+        </div>
       ) : isError || !data ? (
         <ErrorState
           title="Gagal memuat rekapan harian"
@@ -160,8 +204,8 @@ export function DailyRecapPage() {
         />
       ) : (
         <>
-          {/* Report Metadata Strip */}
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5 text-xs text-[var(--ink-secondary)]">
+          {/* Flat Report Metadata Strip (no redundant card box) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5 text-xs text-[var(--ink-secondary)]">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <span>
                 Tanggal laporan:{' '}
@@ -182,11 +226,14 @@ export function DailyRecapPage() {
               Diperbarui: {formatDateTime(data.generated_at)}
               {isFetching ? ' (menyegarkan...)' : ''}
             </span>
-          </section>
+          </div>
 
-          {/* Primary KPIs */}
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          {/* Unified KPI Metric Strip (replaces 4 separate identical cards) */}
+          <section
+            aria-label="Ringkasan angka harian"
+            className="grid divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+          >
+            <div className="p-5 sm:border-b sm:border-r sm:border-[var(--border-subtle)] lg:border-b-0 lg:border-r-0">
               <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Total penjualan
               </p>
@@ -198,17 +245,17 @@ export function DailyRecapPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div className="p-5 sm:border-b sm:border-[var(--border-subtle)] lg:border-b-0">
               <p className="text-xs font-semibold text-[var(--ink-secondary)]">Transaksi dibayar</p>
               <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
                 {data.summary.paid_orders}
               </p>
               <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                {data.summary.completed_orders} selesai · {data.summary.in_progress_orders} diproses
+                {data.summary.completed_orders} selesai, {data.summary.in_progress_orders} diproses
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div className="p-5 sm:border-r sm:border-[var(--border-subtle)] lg:border-r-0">
               <p className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Rata-rata transaksi
               </p>
@@ -220,7 +267,7 @@ export function DailyRecapPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div className="p-5">
               <p className="text-xs font-semibold text-[var(--ink-secondary)]">Total item terjual</p>
               <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
                 {data.summary.total_items_sold}
@@ -298,42 +345,23 @@ export function DailyRecapPage() {
             </div>
           </section>
 
-          {/* Category Breakdown & Hourly Distribution */}
+          {/* Category Breakdown & Hourly Distribution (Bklit UI Charts) */}
           <section className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
               <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
                 Penjualan per kategori
               </h2>
-              {data.category_breakdown.length === 0 ? (
+              {categoryChartData.length === 0 ? (
                 <div className="mt-4">
                   <EmptyState title="Belum ada penjualan kategori" />
                 </div>
               ) : (
-                <div className="mt-4 space-y-3.5">
-                  {data.category_breakdown.map((cat) => (
-                    <div key={cat.category_name} className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-2 text-sm">
-                        <span className="font-medium text-[var(--ink-primary)]">
-                          {cat.category_name}{' '}
-                          <span className="text-xs font-normal text-[var(--ink-secondary)]">
-                            ({cat.qty_sold} item)
-                          </span>
-                        </span>
-                        <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
-                          {formatRupiah(cat.revenue)}{' '}
-                          <span className="text-xs font-normal text-[var(--ink-secondary)]">
-                            ({cat.percentage.toFixed(1)}%)
-                          </span>
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--brand-primary)]"
-                          style={{ width: `${Math.min(100, Math.max(0, cat.percentage))}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <div className="mt-4">
+                  <BklitHorizontalBarChart
+                    data={categoryChartData}
+                    formatValue={formatRupiah}
+                    ariaLabel="Grafik penjualan per kategori"
+                  />
                 </div>
               )}
             </div>
@@ -347,29 +375,13 @@ export function DailyRecapPage() {
                   <EmptyState title="Belum ada transaksi per jam" />
                 </div>
               ) : (
-                <div className="mt-4 space-y-2">
-                  {visibleHours.map((hb) => {
-                    const widthPct =
-                      hb.revenue > 0
-                        ? Math.max(4, Math.round((hb.revenue / maxHourlyRevenue) * 100))
-                        : 0
-                    return (
-                      <div key={hb.hour} className="grid grid-cols-[52px_1fr_auto] items-center gap-3 text-xs">
-                        <span className="font-medium tabular-nums text-[var(--ink-secondary)]">
-                          {hb.label}
-                        </span>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                          <div
-                            className="h-full rounded-full bg-[var(--status-success-ink)]"
-                            style={{ width: `${widthPct}%` }}
-                          />
-                        </div>
-                        <span className="min-w-[120px] text-right font-medium tabular-nums text-[var(--ink-primary)]">
-                          {hb.order_count} trx · {formatRupiah(hb.revenue)}
-                        </span>
-                      </div>
-                    )
-                  })}
+                <div className="mt-4">
+                  <BklitBarChart
+                    data={hourlyChartData}
+                    formatValue={formatRupiah}
+                    formatAxisTick={formatCompactRupiah}
+                    ariaLabel="Grafik distribusi penjualan per jam"
+                  />
                 </div>
               )}
             </div>

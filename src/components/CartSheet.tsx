@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
 import { formatRupiah } from '../lib/format'
 import { isQonitaTenant } from '../lib/tenant'
-import { useDialogFocus } from '../lib/useDialogFocus'
 import type { CartItem } from '../lib/types'
 import { EmptyState } from './StateFeedback'
+import { AnimatedNumber } from './ui/AnimatedNumber'
+import { SmoothDrawer } from './ui/SmoothDrawer'
 
 interface CartSheetProps {
   isOpen: boolean
@@ -31,68 +33,64 @@ export function CartSheet({
   onCheckout,
 }: CartSheetProps) {
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({})
-  const dialogRef = useRef<HTMLDivElement | null>(null)
-
-  useDialogFocus(dialogRef, {
-    open: isOpen,
-    onClose,
-    disabled: isSubmitting,
-  })
-
-  if (!isOpen) return null
   const isQonita = isQonitaTenant()
   const totalQty = items.reduce((sum, item) => sum + item.qty, 0)
 
+  const subtitleParts: string[] = []
+  if (tableNumber) subtitleParts.push(`Meja ${tableNumber}`)
+  if (totalQty > 0) {
+    subtitleParts.push(`${totalQty} item, bayar dengan QRIS`)
+  } else {
+    subtitleParts.push('Pilih menu untuk mulai pesan')
+  }
+
   return (
-    <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-[#201A16]/50 backdrop-blur-[2px] sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cart-sheet-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) {
-          onClose()
-        }
-      }}
+    <SmoothDrawer
+      isOpen={isOpen}
+      onClose={onClose}
+      titleId="cart-sheet-title"
+      disabled={isSubmitting}
+      zIndexClass="z-30"
+      maxHeightClass="max-h-[88vh]"
     >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-[var(--bg-canvas)] shadow-[0_20px_50px_rgba(32,26,22,0.24)] focus:outline-none sm:rounded-2xl"
-      >
-        <div className="flex flex-col items-center bg-[var(--bg-surface)] pt-2.5 sm:hidden">
-          <span
-            aria-hidden="true"
-            className="h-1 w-10 rounded-full bg-[var(--border-strong)]"
-          />
-        </div>
-
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5">
-          <div>
-            <h2
-              id="cart-sheet-title"
-              className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
-            >
-              Keranjang pesanan
-            </h2>
-            <p className="text-xs text-[var(--ink-secondary)]">
-              {tableNumber ? `Meja ${tableNumber} · ` : ''}
-              {totalQty > 0 ? `${totalQty} item · Bayar dengan QRIS` : 'Pilih menu untuk mulai pesan'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Tutup keranjang"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)] disabled:opacity-50"
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5">
+        <div>
+          <h2
+            id="cart-sheet-title"
+            className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink-primary)]"
           >
-            ✕
-          </button>
+            Keranjang pesanan
+          </h2>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            {subtitleParts.join(', ')}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isSubmitting}
+          aria-label="Tutup keranjang"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-[transform,background-color] duration-100 ease-out hover:bg-[var(--bg-subtle-hover)] active:scale-95 disabled:opacity-50"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-4">
-          {items.length === 0 ? (
+      <div className="flex-1 overflow-y-auto bg-[var(--bg-surface)]">
+        {items.length === 0 ? (
+          <div className="p-5">
             <EmptyState
               title="Keranjang masih kosong"
               description={
@@ -110,8 +108,10 @@ export function CartSheet({
                 </button>
               }
             />
-          ) : (
-            <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          </div>
+        ) : (
+          <ul className="divide-y divide-[var(--border-subtle)] px-5">
+            <AnimatePresence initial={false}>
               {items.map((entry) => {
                 const {
                   lineKey,
@@ -129,7 +129,15 @@ export function CartSheet({
                 const showNoteInput = Boolean(note) || Boolean(expandedNotes[lineKey])
 
                 return (
-                  <li key={lineKey} className="space-y-2.5 p-4">
+                  <motion.li
+                    key={lineKey}
+                    layout="position"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="space-y-2.5 py-4"
+                  >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -161,128 +169,166 @@ export function CartSheet({
                               ? `Hapus ${menuItem.name} dari keranjang`
                               : `Kurangi jumlah ${menuItem.name}`
                           }
-                          className={
+                          className={`relative flex h-11 w-11 items-center justify-center rounded-lg transition-[transform,background-color,color] duration-100 ease-out active:scale-95 ${
                             qty === 1
-                              ? 'flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] transition-colors hover:bg-[#FDE2DF]'
-                              : 'flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-subtle-hover)]'
-                          }
+                              ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] hover:bg-[#FDE2DF]'
+                              : 'bg-[var(--bg-surface)] text-base font-bold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle-hover)]'
+                          }`}
                         >
-                          {qty === 1 ? (
-                            <svg
-                              aria-hidden="true"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="h-4 w-4"
-                            >
-                              <path d="M3 6h18" />
-                              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                            </svg>
-                          ) : (
-                            '−'
-                          )}
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {qty === 1 ? (
+                              <motion.svg
+                                key="trash"
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                initial={{ scale: 0.7, rotate: -18, opacity: 0 }}
+                                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                                exit={{ scale: 0.7, rotate: 18, opacity: 0 }}
+                                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                                className="h-4 w-4"
+                              >
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                              </motion.svg>
+                            ) : (
+                              <motion.span
+                                key="minus"
+                                aria-hidden="true"
+                                initial={{ scale: 0.7, rotate: 18, opacity: 0 }}
+                                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                                exit={{ scale: 0.7, rotate: -18, opacity: 0 }}
+                                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                              >
+                                −
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
                         </button>
                         <span
-                          className="min-w-[26px] text-center text-sm font-bold tabular-nums text-[var(--ink-primary)]"
+                          className="min-w-[26px] text-center text-sm font-bold text-[var(--ink-primary)]"
                           aria-live="polite"
                         >
-                          {qty}
+                          <AnimatedNumber value={qty} />
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateQty(lineKey, qty + 1)}
                           aria-label={`Tambah jumlah ${menuItem.name}`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)]"
+                          className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-base font-bold text-[var(--brand-on-primary)] transition-[transform,background-color] duration-100 ease-out hover:bg-[var(--brand-primary-hover)] active:scale-95"
                         >
                           +
                         </button>
                       </div>
                     </div>
 
-                    {showNoteInput ? (
-                      <div>
-                        <label htmlFor={`note-${lineKey}`} className="sr-only">
-                          Catatan untuk {menuItem.name}
-                        </label>
-                        <input
-                          id={`note-${lineKey}`}
-                          type="text"
-                          maxLength={120}
-                          value={note}
-                          onChange={(e) => onUpdateNote(lineKey, e.target.value)}
-                          placeholder={
-                            isQonita
-                              ? 'Contoh: chilli oil pisah, kurang pedas, sedikit es'
-                              : 'Catatan opsional, mis. less sugar atau tanpa es'
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {showNoteInput ? (
+                        <motion.div
+                          key="note-input"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <label htmlFor={`note-${lineKey}`} className="sr-only">
+                            Catatan untuk {menuItem.name}
+                          </label>
+                          <input
+                            id={`note-${lineKey}`}
+                            type="text"
+                            maxLength={120}
+                            value={note}
+                            onChange={(e) => onUpdateNote(lineKey, e.target.value)}
+                            placeholder={
+                              isQonita
+                                ? 'Contoh: chilli oil pisah, kurang pedas, sedikit es'
+                                : 'Catatan opsional, mis. less sugar atau tanpa es'
+                            }
+                            className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
+                          />
+                        </motion.div>
+                      ) : (
+                        <motion.button
+                          key="note-trigger"
+                          type="button"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.12 }}
+                          onClick={() =>
+                            setExpandedNotes((prev) => ({ ...prev, [lineKey]: true }))
                           }
-                          className="min-h-[44px] w-full rounded-xl bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] placeholder:text-[var(--ink-secondary)] focus:bg-[var(--bg-surface)] focus:ring-[var(--focus-ring)]"
-                        />
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedNotes((prev) => ({ ...prev, [lineKey]: true }))
-                        }
-                        className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--brand-accent-ink)] hover:underline"
-                      >
-                        + Tambah catatan dapur
-                      </button>
-                    )}
-                  </li>
+                          className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--brand-accent-ink)] hover:underline"
+                        >
+                          + Tambah catatan dapur
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </motion.li>
                 )
               })}
-            </ul>
-          )}
+            </AnimatePresence>
+          </ul>
+        )}
 
-          {errorMessage && (
+        {errorMessage && (
+          <div className="px-5 pb-4">
             <div
               role="alert"
               className="rounded-xl border border-[var(--status-danger-ink)]/25 bg-[var(--status-danger-bg)] px-4 py-3 text-sm font-medium text-[var(--status-danger-ink)]"
             >
               {errorMessage}
             </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          <div className="mb-3 flex items-baseline justify-between">
-            <div>
-              <span className="text-sm font-semibold text-[var(--ink-secondary)]">
-                Total pembayaran
-              </span>
-              <span className="ml-1.5 text-xs text-[var(--ink-secondary)]">
-                ({totalQty} item)
-              </span>
-            </div>
-            <span className="text-lg font-extrabold tabular-nums tracking-[-0.02em] text-[var(--brand-primary)]">
-              {formatRupiah(totalPrice)}
+      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="mb-3 flex items-baseline justify-between">
+          <div>
+            <span className="text-sm font-semibold text-[var(--ink-secondary)]">
+              Total pembayaran
+            </span>
+            <span className="ml-1.5 text-xs text-[var(--ink-secondary)]">
+              ({totalQty} item)
             </span>
           </div>
-          <button
-            type="button"
-            disabled={items.length === 0 || isSubmitting}
-            onClick={onCheckout}
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-[15px] font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.985] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
-          >
-            {isSubmitting ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-                />
-                Membuat QRIS...
-              </>
-            ) : (
-              `Bayar QRIS · ${formatRupiah(totalPrice)}`
-            )}
-          </button>
+          <AnimatedNumber
+            value={formatRupiah(totalPrice)}
+            className="text-lg font-extrabold tracking-[-0.02em] text-[var(--brand-primary)]"
+          />
         </div>
+        <button
+          type="button"
+          disabled={items.length === 0 || isSubmitting}
+          onClick={onCheckout}
+          className="flex min-h-[50px] w-full items-center justify-between rounded-xl bg-[var(--brand-primary)] px-5 text-[15px] font-bold text-[var(--brand-on-primary)] transition-colors hover:bg-[var(--brand-primary-hover)] active:scale-[0.985] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--ink-secondary)]"
+        >
+          {isSubmitting ? (
+            <span className="flex w-full items-center justify-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+              Membuat QRIS...
+            </span>
+          ) : (
+            <>
+              <span>Bayar QRIS</span>
+              <AnimatedNumber
+                value={formatRupiah(totalPrice)}
+                className={isQonita ? 'text-[var(--brand-accent)]' : 'text-white'}
+              />
+            </>
+          )}
+        </button>
       </div>
-    </div>
+    </SmoothDrawer>
   )
 }

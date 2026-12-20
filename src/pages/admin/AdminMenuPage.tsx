@@ -369,7 +369,7 @@ export function AdminMenuPage() {
             Kelola menu
           </h1>
           <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
-            {allItems.length} menu ({availableCount} tersedia · {unavailableCount} habis) di {categories.length} kategori.
+            {allItems.length} menu ({availableCount} tersedia, {unavailableCount} habis) di {categories.length} kategori.
           </p>
         </div>
 
@@ -499,7 +499,7 @@ export function AdminMenuPage() {
                   <span>{cat.name}</span>
                   {cat.subtitle && (
                     <span className="text-xs font-normal text-[var(--ink-secondary)]">
-                      · {cat.subtitle}
+                      ({cat.subtitle})
                     </span>
                   )}
                   <span className="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">

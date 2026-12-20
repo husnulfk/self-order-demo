@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PrinterSettingsModal } from '../../components/PrinterSettingsModal'
 import { ReceiptPreviewModal } from '../../components/ReceiptPreviewModal'
 import { EmptyState, ErrorState } from '../../components/StateFeedback'
+import { SmoothTab } from '../../components/ui/SmoothTab'
 import {
   ApiError,
   getAdminOrders,
@@ -142,7 +143,7 @@ function OrderCard({
             }`}
             title={`Masuk pukul ${formatTime(orderTime)}`}
           >
-            {wait.label} · {formatTime(orderTime)}
+            {wait.label}, pukul {formatTime(orderTime)}
           </p>
         </div>
 
@@ -174,6 +175,16 @@ function OrderCard({
                 {formatRupiah(item.price * item.qty)}
               </span>
             </div>
+            {item.variant_name && (
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Varian: {item.variant_name}
+              </p>
+            )}
+            {item.addons_summary && (
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                + {item.addons_summary}
+              </p>
+            )}
             {item.note && (
               <p className="mt-1 break-words rounded-lg bg-[var(--status-warning-bg)] px-2.5 py-1 text-xs font-medium text-[var(--status-warning-ink)]">
                 Catatan: {item.note}
@@ -592,7 +603,7 @@ export function OrderBoardPage() {
             title="Pengaturan printer, ukuran kertas, dan tes cetak"
           >
             <PrinterIcon className="h-3.5 w-3.5" />
-            {formatPrintModeLabel(printerPrefs.printMode)} · {printerPrefs.paperWidth}
+            {formatPrintModeLabel(printerPrefs.printMode)} ({printerPrefs.paperWidth})
           </button>
 
           <button
@@ -635,43 +646,21 @@ export function OrderBoardPage() {
         </div>
 
         {/* Column quick filter for mobile/narrow tablets (< md) */}
-        <div
-          role="tablist"
-          aria-label="Filter kolom status pesanan"
-          className="no-scrollbar flex gap-1.5 overflow-x-auto md:hidden"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileColumn === 'all'}
-            onClick={() => setMobileColumn('all')}
-            className={`min-h-[44px] shrink-0 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
-              mobileColumn === 'all'
-                ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
-                : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]'
-            }`}
-          >
-            Semua ({filteredOrders.length})
-          </button>
-          {COLUMNS.map((col) => {
-            const count = filteredOrders.filter((o) => o.status === col.status).length
-            return (
-              <button
-                key={col.status}
-                type="button"
-                role="tab"
-                aria-selected={mobileColumn === col.status}
-                onClick={() => setMobileColumn(col.status)}
-                className={`min-h-[44px] shrink-0 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
-                  mobileColumn === col.status
-                    ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]'
-                }`}
-              >
-                {col.shortTitle} ({count})
-              </button>
-            )
-          })}
+        <div className="md:hidden">
+          <SmoothTab
+            layoutId="order-board-mobile-tab"
+            ariaLabel="Filter kolom status pesanan"
+            activeId={mobileColumn}
+            onSelect={(id) => setMobileColumn(id)}
+            items={[
+              { id: 'all' as const, label: 'Semua', badge: filteredOrders.length },
+              ...COLUMNS.map((col) => ({
+                id: col.status,
+                label: col.shortTitle,
+                badge: filteredOrders.filter((o) => o.status === col.status).length,
+              })),
+            ]}
+          />
         </div>
       </div>
 

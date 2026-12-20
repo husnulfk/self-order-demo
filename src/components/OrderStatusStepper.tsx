@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { ORDER_STATUS_LABELS } from '../lib/format'
 import { isQonitaTenant } from '../lib/tenant'
 import type { OrderStatus } from '../lib/types'
@@ -81,8 +82,22 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
       <ol className="relative grid grid-cols-3 gap-2">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-[16.666%] left-[16.666%] h-0.5 bg-[var(--border-strong)]"
-        />
+          className="pointer-events-none absolute top-4 right-[16.666%] left-[16.666%] h-0.5 overflow-hidden bg-[var(--border-strong)]"
+        >
+          <motion.div
+            className="h-full origin-left bg-[var(--status-success-ink)]"
+            initial={false}
+            animate={{
+              scaleX:
+                status === 'completed'
+                  ? 1
+                  : activeIdx <= 0
+                    ? 0
+                    : activeIdx / (steps.length - 1),
+            }}
+            transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+          />
+        </div>
         {steps.map((step, index) => {
           const isCompleted = index < activeIdx || status === 'completed'
           const isCurrent = index === activeIdx && status !== 'completed'
@@ -93,7 +108,10 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
               aria-current={isCurrent ? 'step' : undefined}
               className="relative flex flex-col items-center text-center"
             >
-              <span
+              <motion.span
+                initial={false}
+                animate={{ scale: isCurrent ? 1.06 : 1 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 26 }}
                 className={`z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                   isCompleted
                     ? 'bg-[var(--status-success-ink)] text-white'
@@ -105,7 +123,7 @@ export function OrderStatusStepper({ status }: OrderStatusStepperProps) {
                 }`}
               >
                 {isCompleted ? '✓' : index + 1}
-              </span>
+              </motion.span>
               <span
                 className={`mt-2 text-xs sm:text-[13px] ${
                   isCompleted || isCurrent

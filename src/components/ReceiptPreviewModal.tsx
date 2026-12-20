@@ -60,7 +60,7 @@ export function ReceiptPreviewModal({
               Pratinjau Struk Thermal
             </h2>
             <p className="text-xs text-[var(--ink-secondary)]">
-              {order.code} · Meja {order.table_number || order.table_id}
+              {order.code}, Meja {order.table_number || order.table_id}
             </p>
           </div>
           <button
@@ -205,7 +205,7 @@ export function ReceiptPreviewModal({
           <div className="text-xs text-[var(--ink-secondary)]">
             {order.printed_at ? (
               <span>
-                Tercetak {order.print_count ?? 1}× · {formatDateTime(order.printed_at)}
+                Tercetak {order.print_count ?? 1}× pada {formatDateTime(order.printed_at)}
               </span>
             ) : (
               <span>Belum pernah dicetak</span>

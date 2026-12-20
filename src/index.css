@@ -11,22 +11,22 @@
 
 @layer base {
   :root {
-    --bg-canvas: #f4f4f2;
+    --bg-canvas: #f8f8f8;
     --bg-surface: #ffffff;
-    --bg-subtle: #eaeae6;
-    --bg-subtle-hover: #dfdfda;
-    --ink-primary: #1b1a18;
-    --ink-secondary: #5a5854;
-    --brand-primary: #23201d;
-    --brand-primary-hover: #141210;
+    --bg-subtle: #f0f1f3;
+    --bg-subtle-hover: #e4e6ea;
+    --ink-primary: #141413;
+    --ink-secondary: #525252;
+    --brand-primary: #1c1917;
+    --brand-primary-hover: #0c0a09;
     --brand-on-primary: #ffffff;
-    --brand-accent: #5c4332;
-    --brand-accent-ink: #4a3527;
-    --brand-accent-soft: #efece8;
-    --brand-deep: #23201d;
-    --border-subtle: rgba(27, 26, 24, 0.1);
-    --border-strong: rgba(27, 26, 24, 0.18);
-    --focus-ring: #5c4332;
+    --brand-accent: #c2410c;
+    --brand-accent-ink: #9a3412;
+    --brand-accent-soft: #fff1eb;
+    --brand-deep: #1c1917;
+    --border-subtle: rgba(20, 20, 19, 0.1);
+    --border-strong: rgba(20, 20, 19, 0.18);
+    --focus-ring: #9a3412;
     --status-success-bg: #eaf7ee;
     --status-success-ink: #1b6e3a;
     --status-warning-bg: #fef4e6;
@@ -170,4 +170,25 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes undo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.undo-countdown-bar {
+  animation-name: undo-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .undo-countdown-bar {
+    animation: none;
+  }
 }

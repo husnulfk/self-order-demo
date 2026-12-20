@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CartBar } from '../../components/CartBar'
 import { CartSheet } from '../../components/CartSheet'
@@ -9,12 +9,13 @@ import { MenuCard } from '../../components/MenuCard'
 import { MenuItemModal } from '../../components/MenuItemModal'
 import { EmptyState, ErrorState, MenuSkeleton } from '../../components/StateFeedback'
 import { useTableGate } from '../../components/TableGate'
+import { UndoToast } from '../../components/ui/UndoToast'
 import { createOrder, getPublicMenuData } from '../../lib/api'
 import { useCart } from '../../lib/cartContext'
 import { formatRupiah } from '../../lib/format'
 import { getActiveOrderCode, setActiveOrderCode } from '../../lib/storage'
 import { isQonitaTenant, tenantPath } from '../../lib/tenant'
-import type { MenuItem } from '../../lib/types'
+import type { CartItem, MenuItem } from '../../lib/types'
 
 export function MenuPage() {
   const { table, token, sessionToken, tenantSlug } = useTableGate()
@@ -28,6 +29,7 @@ export function MenuPage() {
     addItem,
     updateQty,
     updateNote,
+    restoreItem,
     clearCart,
     getItemQty,
     getSimpleLineKey,
@@ -42,6 +44,11 @@ export function MenuPage() {
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
+  const [undoEntry, setUndoEntry] = useState<{
+    entry: CartItem
+    index: number
+    key: number
+  } | null>(null)
   const programmaticScrollUntilRef = useRef(0)
   const activeOrderCode = getActiveOrderCode(token)
 
@@ -140,6 +147,7 @@ export function MenuPage() {
       ),
     onSuccess: (order) => {
       setCheckoutError(null)
+      setUndoEntry(null)
       setActiveOrderCode(token, order.code)
       clearCart()
       setIsCartOpen(false)
@@ -162,6 +170,35 @@ export function MenuPage() {
       )
     },
   })
+
+  const handleUpdateQty = useCallback(
+    (lineKey: string, nextQty: number) => {
+      if (nextQty <= 0) {
+        const idx = items.findIndex((it) => it.lineKey === lineKey)
+        if (idx !== -1) {
+          setUndoEntry({
+            entry: items[idx],
+            index: idx,
+            key: Date.now(),
+          })
+        }
+      } else {
+        setUndoEntry((prev) => (prev?.entry.lineKey === lineKey ? null : prev))
+      }
+      updateQty(lineKey, nextQty)
+    },
+    [items, updateQty],
+  )
+
+  const handleUndoRemove = useCallback(() => {
+    if (!undoEntry) return
+    restoreItem(undoEntry.entry, undoEntry.index)
+    setUndoEntry(null)
+  }, [undoEntry, restoreItem])
+
+  const handleDismissUndo = useCallback(() => {
+    setUndoEntry(null)
+  }, [])
 
   const handleSelectCategory = (categoryId: number) => {
     setSelectedCategoryId(categoryId)
@@ -363,25 +400,32 @@ export function MenuPage() {
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Hapus pencarian menu"
-                    className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                    className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-[var(--ink-secondary)] transition-[transform,background-color,color] duration-100 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] active:scale-95"
                   >
-                    ✕
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                    >
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
                   </button>
                 )}
               </div>
             </div>
 
-            <div
-              className={`sticky z-10 -mx-4 mt-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 shadow-[0_2px_8px_rgba(27,26,24,0.05)] ${
-                isQonita ? 'top-[68px]' : 'top-[64px]'
-              }`}
-            >
-              <CategoryTabs
-                categories={visibleCategories}
-                activeCategoryId={activeCategoryId}
-                onSelect={handleSelectCategory}
-              />
-            </div>
+            <CategoryTabs
+              categories={visibleCategories}
+              activeCategoryId={activeCategoryId}
+              onSelect={handleSelectCategory}
+              className="mt-2.5"
+            />
           </>
         )}
 
@@ -451,7 +495,7 @@ export function MenuPage() {
                     Menu di kategori ini belum tersedia.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     {category.items.map((item) => (
                       <MenuCard
                         key={item.id}
@@ -459,7 +503,7 @@ export function MenuPage() {
                         qty={getItemQty(item.id)}
                         simpleLineKey={getSimpleLineKey(item.id)}
                         onQuickAdd={(target) => addItem(target)}
-                        onUpdateQty={updateQty}
+                        onUpdateQty={handleUpdateQty}
                         onCustomize={setCustomizingItem}
                       />
                     ))}
@@ -532,9 +576,21 @@ export function MenuPage() {
         isSubmitting={checkoutMutation.isPending}
         errorMessage={checkoutError}
         onClose={() => setIsCartOpen(false)}
-        onUpdateQty={updateQty}
+        onUpdateQty={handleUpdateQty}
         onUpdateNote={updateNote}
         onCheckout={() => checkoutMutation.mutate()}
+      />
+
+      <UndoToast
+        message={
+          undoEntry
+            ? `${undoEntry.entry.menuItem.name} dihapus dari keranjang`
+            : null
+        }
+        toastKey={undoEntry?.key ?? 0}
+        offsetAboveCartBar={totalItems > 0 && !isCartOpen}
+        onUndo={handleUndoRemove}
+        onDismiss={handleDismissUndo}
       />
     </div>
   )

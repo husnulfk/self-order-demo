@@ -207,26 +207,23 @@ export function OrderStatusPage() {
               className="h-8 w-8 rounded-full object-contain ring-1 ring-[#F8C957]/60"
             />
             <p className="text-xs font-bold text-[#F8C957]">
-              Qonita Dimsum · Meja {order.table_number}
+              Qonita Dimsum
             </p>
           </div>
           <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-white">
             {order.code}
           </h1>
           <p className="mt-1.5 text-xs text-[#FFF3CF]">
-            Status diperbarui otomatis.
+            Meja {order.table_number}, status diperbarui otomatis.
           </p>
         </header>
       ) : (
-        <header className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 text-center">
-          <p className="text-xs font-semibold text-[var(--brand-accent-ink)]">
-            Meja {order.table_number}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
+        <header className="px-2 pt-2 pb-1 text-center">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
             {order.code}
           </h1>
-          <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
-            Status diperbarui otomatis setiap 3 detik.
+          <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+            Meja {order.table_number}, status diperbarui otomatis setiap 3 detik.
           </p>
         </header>
       )}

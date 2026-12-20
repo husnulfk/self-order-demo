@@ -170,7 +170,7 @@ export function PaymentPage() {
       <div className="space-y-5">
         {isQonita ? (
           <header className="rounded-2xl bg-[#8B1A14] px-5 py-6 text-center text-white">
-            <div className="mx-auto mb-2.5 flex items-center justify-center gap-2">
+            <div className="mx-auto mb-2 flex items-center justify-center gap-2">
               <img
                 src="/qonita-logo.webp"
                 alt="Qonita Dimsum"
@@ -180,27 +180,24 @@ export function PaymentPage() {
                 className="h-8 w-8 rounded-full object-contain ring-1 ring-[#F8C957]/60"
               />
               <span className="text-xs font-bold text-[#F8C957]">
-                Pembayaran QRIS · Qonita Dimsum
+                Qonita Dimsum
               </span>
             </div>
             <h1 className="text-3xl font-extrabold tabular-nums tracking-[-0.03em] text-white">
               {formatRupiah(total)}
             </h1>
             <p className="mt-1.5 text-xs text-[#FFF3CF]">
-              {tableNumber ? `Meja ${tableNumber} · ` : ''}
-              Kode <span className="font-bold text-[#F8C957]">{code}</span>
+              Pembayaran QRIS{tableNumber ? `, Meja ${tableNumber}` : ''}, kode{' '}
+              <span className="font-bold text-[#F8C957]">{code}</span>
             </p>
           </header>
         ) : (
-          <header className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 text-center">
-            <p className="text-xs font-semibold text-[var(--brand-accent-ink)]">
-              Pembayaran QRIS{tableNumber ? ` · Meja ${tableNumber}` : ''}
-            </p>
-            <h1 className="mt-1 text-3xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
+          <header className="px-2 pt-2 pb-1 text-center">
+            <h1 className="text-3xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
               {formatRupiah(total)}
             </h1>
             <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-              Kode pesanan{' '}
+              Pembayaran QRIS{tableNumber ? `, Meja ${tableNumber}` : ''}, kode{' '}
               <span className="font-semibold text-[var(--ink-primary)]">{code}</span>
             </p>
           </header>
