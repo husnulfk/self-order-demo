@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
 import { resolveAssetUrl } from '../lib/api'
 import { formatRupiah } from '../lib/format'
 import { isQonitaTenant } from '../lib/tenant'
@@ -25,6 +26,7 @@ export function MenuCard({
   const isQonita = isQonitaTenant()
   const unavailable = !item.is_available
   const imageSrc = resolveAssetUrl(item.image_url)
+  const [imgState, setImgState] = useState<'loading' | 'loaded' | 'error'>('loading')
   const variants = item.variants ?? []
   const hasVariants = variants.length > 0
   const hasUpgrade = Boolean(item.allow_cheese_upgrade && (item.cheese_upgrade_price ?? 0) > 0)
@@ -59,18 +61,34 @@ export function MenuCard({
         className="flex flex-1 flex-col text-left focus-visible:outline-offset-[-2px]"
       >
         <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-subtle)]">
-          {imageSrc ? (
-            <img
-              src={imageSrc}
-              alt={item.name}
-              width={320}
-              height={320}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
-                unavailable ? 'grayscale' : ''
-              }`}
-            />
+          {imageSrc && imgState !== 'error' ? (
+            <>
+              {imgState === 'loading' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-pulse bg-[var(--bg-subtle)]"
+                />
+              )}
+              <img
+                key={imageSrc}
+                ref={(el) => {
+                  if (el?.complete && el.naturalWidth > 0 && imgState === 'loading') {
+                    setImgState('loaded')
+                  }
+                }}
+                src={imageSrc}
+                alt={item.name}
+                width={320}
+                height={320}
+                loading="lazy"
+                decoding="async"
+                onLoad={() => setImgState('loaded')}
+                onError={() => setImgState('error')}
+                className={`h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
+                  imgState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                } ${unavailable ? 'grayscale' : ''}`}
+              />
+            </>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg-subtle)] p-4 text-center text-[var(--ink-secondary)]">
               <svg

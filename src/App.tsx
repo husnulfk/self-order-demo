@@ -1,7 +1,10 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { lazy, Suspense } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { NetworkStatusBar } from './components/NetworkStatusBar'
 import { RequireAdmin } from './components/RequireAdmin'
+import { ErrorState } from './components/StateFeedback'
 import { TableGate } from './components/TableGate'
 import { buildTenantPath } from './lib/tenant'
 
@@ -69,15 +72,61 @@ function FallbackRedirect() {
   return <Navigate to={buildTenantPath('/t/teduh-meja-01')} replace />
 }
 
+class RouteErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
+        <ErrorState
+          title="Gagal memuat halaman"
+          message="Koneksi terputus saat mengunduh halaman. Periksa jaringan lalu muat ulang."
+          actionLabel="Muat ulang"
+          onAction={() => window.location.reload()}
+        />
+      </main>
+    )
+  }
+}
+
 function RouteFallback() {
+  const [isSlow, setIsSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsSlow(true), 4000)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] overflow-hidden">
+        <span className="network-progress-bar block h-full w-full origin-left bg-[var(--brand-accent)]" />
+      </div>
       <div role="status" className="flex flex-col items-center gap-3 text-center">
         <span
           aria-hidden="true"
           className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent"
         />
-        <span className="text-xs font-medium text-[var(--ink-secondary)]">Memuat halaman...</span>
+        <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          {isSlow ? 'Koneksi agak lambat, masih memuat...' : 'Memuat halaman...'}
+        </span>
+        {isSlow && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-1 inline-flex min-h-[44px] items-center rounded-xl bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--ink-primary)] ring-1 ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
+          >
+            Muat ulang
+          </button>
+        )}
       </div>
     </main>
   )
@@ -136,9 +185,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <Suspense fallback={<RouteFallback />}>
-          <AnimatedRoutes />
-        </Suspense>
+        <NetworkStatusBar />
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
+            <AnimatedRoutes />
+          </Suspense>
+        </RouteErrorBoundary>
       </BrowserRouter>
     </MotionConfig>
   )
