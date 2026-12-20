@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PrinterSettingsModal } from '../../components/PrinterSettingsModal'
 import { ReceiptPreviewModal } from '../../components/ReceiptPreviewModal'
@@ -118,7 +119,12 @@ function OrderCard({
   const isWaitingLong = wait.minutes >= 15 && order.status !== 'ready'
 
   return (
-    <article
+    <motion.article
+      layout="position"
+      initial={{ opacity: 0, y: 10, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
       className={`space-y-3 rounded-2xl border bg-[var(--bg-surface)] p-4 ${
         isWaitingLong
           ? 'border-[var(--status-danger-ink)]/45 ring-1 ring-[var(--status-danger-ink)]/15'
@@ -234,7 +240,7 @@ function OrderCard({
           Pratinjau
         </button>
       </div>
-    </article>
+    </motion.article>
   )
 }
 
@@ -730,30 +736,32 @@ export function OrderBoardPage() {
                 />
               ) : (
                 <div className="space-y-3">
-                  {colOrders.map((order) => (
-                    <OrderCard
-                      key={order.id}
-                      order={order}
-                      actionLabel={col.actionLabel}
-                      nextStatus={col.nextStatus}
-                      canAdvance={canAdvance}
-                      isKitchenRole={user?.role === 'kitchen'}
-                      nowMs={nowMs}
-                      isUpdating={
-                        statusMutation.isPending &&
-                        statusMutation.variables?.id === order.id
-                      }
-                      isPrinting={
-                        reprintMutation.isPending &&
-                        reprintMutation.variables?.id === order.id
-                      }
-                      onAdvance={(id, status) =>
-                        statusMutation.mutate({ id, status })
-                      }
-                      onReprint={(target) => reprintMutation.mutate(target)}
-                      onPreview={(target) => setPreviewOrder(target)}
-                    />
-                  ))}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {colOrders.map((order) => (
+                      <OrderCard
+                        key={order.id}
+                        order={order}
+                        actionLabel={col.actionLabel}
+                        nextStatus={col.nextStatus}
+                        canAdvance={canAdvance}
+                        isKitchenRole={user?.role === 'kitchen'}
+                        nowMs={nowMs}
+                        isUpdating={
+                          statusMutation.isPending &&
+                          statusMutation.variables?.id === order.id
+                        }
+                        isPrinting={
+                          reprintMutation.isPending &&
+                          reprintMutation.variables?.id === order.id
+                        }
+                        onAdvance={(id, status) =>
+                          statusMutation.mutate({ id, status })
+                        }
+                        onReprint={(target) => reprintMutation.mutate(target)}
+                        onPreview={(target) => setPreviewOrder(target)}
+                      />
+                    ))}
+                  </AnimatePresence>
                 </div>
               )}
             </section>

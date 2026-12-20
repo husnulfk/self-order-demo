@@ -1,6 +1,6 @@
-import { MotionConfig } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { RequireAdmin } from './components/RequireAdmin'
 import { TableGate } from './components/TableGate'
 import { buildTenantPath } from './lib/tenant'
@@ -99,25 +99,45 @@ function adminChildRoutes() {
   )
 }
 
+function AnimatedRoutes() {
+  const location = useLocation()
+  // Keep /admin shell mounted while AdminLayout animates nested tab transitions.
+  const routeKey = location.pathname.startsWith('/admin') ? '/admin' : location.pathname
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={routeKey}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<DemoHomeRedirect />} />
+          <Route path="/scan" element={<HomePage />} />
+          <Route path="/t/:token" element={<TableGate />}>
+            <Route index element={<MenuPage />} />
+          </Route>
+          <Route path="/orders/:code/payment" element={<PaymentPage />} />
+          <Route path="/orders/:code" element={<OrderStatusPage />} />
+          <Route path="/admin/login" element={<LoginPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            {adminChildRoutes()}
+          </Route>
+          <Route path="*" element={<FallbackRedirect />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<DemoHomeRedirect />} />
-            <Route path="/scan" element={<HomePage />} />
-            <Route path="/t/:token" element={<TableGate />}>
-              <Route index element={<MenuPage />} />
-            </Route>
-            <Route path="/orders/:code/payment" element={<PaymentPage />} />
-            <Route path="/orders/:code" element={<OrderStatusPage />} />
-            <Route path="/admin/login" element={<LoginPage />} />
-            <Route path="/admin" element={<AdminLayout />}>
-              {adminChildRoutes()}
-            </Route>
-            <Route path="*" element={<FallbackRedirect />} />
-          </Routes>
+          <AnimatedRoutes />
         </Suspense>
       </BrowserRouter>
     </MotionConfig>

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { DemoModeBar } from './DemoModeBar'
 import { resetAllDemoData } from '../lib/api'
 import { useAuth } from '../lib/authContext'
@@ -117,6 +118,7 @@ function formatRoleLabel(role?: string): string | null {
 
 export function AdminLayout() {
   const { isAuthenticated, user, logout } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const tenantSlug = getActiveTenantSlug()
@@ -525,7 +527,14 @@ export function AdminLayout() {
         )}
 
         <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
       </div>

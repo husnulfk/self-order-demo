@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { AnimatedNumber } from './ui/AnimatedNumber'
 import { getAdminOrders, loginAdmin } from '../lib/api'
 import { useAuth } from '../lib/authContext'
 import { POLL_INTERVAL_MS } from '../lib/queryClient'
@@ -66,13 +68,21 @@ export function DemoModeBar() {
             type="button"
             onClick={handleOpenCustomer}
             aria-pressed={!isAdminRoute}
-            className={`inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
+            className={`relative inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-semibold transition-colors active:scale-[0.97] ${
               !isAdminRoute
-                ? 'bg-white text-[var(--brand-primary)]'
+                ? 'text-[var(--brand-primary)]'
                 : 'text-white/85 hover:text-white'
             }`}
           >
-            Pelanggan
+            {!isAdminRoute && (
+              <motion.span
+                layoutId="demo-mode-active-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                className="absolute inset-0 rounded-lg bg-white"
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-10">Pelanggan</span>
           </button>
           <button
             type="button"
@@ -81,22 +91,30 @@ export function DemoModeBar() {
               void handleOpenCashier()
             }}
             aria-pressed={isAdminRoute}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors disabled:opacity-60 ${
+            className={`relative inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors active:scale-[0.97] disabled:opacity-60 ${
               isAdminRoute
-                ? 'bg-white text-[var(--brand-primary)]'
+                ? 'text-[var(--brand-primary)]'
                 : 'text-white/85 hover:text-white'
             }`}
           >
-            <span>{switching ? 'Membuka...' : 'Kasir & Dapur'}</span>
+            {isAdminRoute && (
+              <motion.span
+                layoutId="demo-mode-active-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                className="absolute inset-0 rounded-lg bg-white"
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-10">{switching ? 'Membuka...' : 'Kasir & Dapur'}</span>
             {paidOrders.length > 0 && (
               <span
-                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
+                className={`relative z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
                   isAdminRoute
                     ? 'bg-[var(--brand-primary)] text-white'
                     : 'bg-[#E15241] text-white'
                 }`}
               >
-                {paidOrders.length}
+                <AnimatedNumber value={paidOrders.length} />
               </span>
             )}
           </button>
